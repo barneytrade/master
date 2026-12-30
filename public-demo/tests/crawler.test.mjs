@@ -253,3 +253,11 @@ test('a US scan prefers American terms and does not duplicate overlapping vocabu
  assert(!r.knowledge.terminology.some(t=>t.term==='air conditioning'));
  assert(!r.knowledge.terminology.some(t=>t.term==='air source heat pump'));
 });
+
+test('a published US service area can identify the country without a blocking question',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const r=extractPage('<title>Foo Plumbing</title><p>We serve Austin and Central Texas.</p>','https://foo.com/');
+ assert.equal(r.country.code,'US');assert.equal(r.country.method,'Published service area');
+ assert.equal(extractPage('<title>Foo Plumbing</title><p>We cover York and the surrounding area.</p>','https://foo.com/').country,null);
+ assert.equal(extractPage('<title>Foo Plumbing</title><p>We serve Springfield.</p>','https://foo.com/').country,null);
+});

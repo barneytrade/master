@@ -13,6 +13,11 @@
 
 /* Forms must fit even when a mobile screen has very little space. */
 #scan-status:empty{display:none}
+.country-settings{margin:10px 0 4px;color:var(--muted);font-size:13px}
+.country-settings summary{cursor:pointer;line-height:1.6;overflow-wrap:anywhere}
+.country-settings .count{padding:8px 12px;font-size:13px;font-weight:650}
+.country-settings .counts{margin:7px 0 0}
+
 html,body{max-width:100%;overflow-x:clip}
 .layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
 .card,.field,.knowledge-item,.scenario-row,.sources,.money,.result{min-width:0;max-width:100%}
@@ -31,9 +36,6 @@ html,body{max-width:100%;overflow-x:clip}
 <div class="hero"><h1>Never miss your next job.</h1><p>Meet the receptionist that answers when you’re on a job, captures the details and helps you win more work.</p></div>
 <div class="layout">
 <section class="card full" aria-labelledby="business-title"><h2 id="business-title">Make it yours</h2><p class="hint">Give us your website. We’ll find what you do and where you work. You can change anything we find.</p>
-<label class="field">Where is your business based?<select id="country"><option value="GB">United Kingdom</option><option value="US">United States</option></select></label>
-<p class="status" id="country-status">Change this if your business is outside the UK.</p>
-<label class="field">Time zone<select id="timezone"><option value="Europe/London">UK time (London)</option><option value="">Choose your US time zone</option><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option><option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona (most areas)</option><option value="America/Los_Angeles">Pacific</option><option value="America/Anchorage">Alaska</option><option value="America/Adak">Aleutian Islands</option><option value="Pacific/Honolulu">Hawaii</option></select></label>
 <label class="field">Your website<input id="website" type="text" inputmode="url" enterkeyhint="go" placeholder="yourbusiness.co.uk" maxlength="2000" autocomplete="off"></label>
 <div class="scan-row"><button class="btn" id="scan" type="button">Scan my website</button></div>
 <p class="status" id="scan-status" role="status"></p>
@@ -41,6 +43,7 @@ html,body{max-width:100%;overflow-x:clip}
 <label class="field">Business name<input id="name" maxlength="100" value="Example Plumbing" autocomplete="off"></label>
 <label class="field">What work do you do?<textarea id="services" maxlength="1000">Plumbing repairs, leaking taps, blocked drains</textarea></label>
 <label class="field">Where do you work?<input id="area" maxlength="100" placeholder="Your town or service area" value="Your local area"></label>
+<details id="country-settings" class="country-settings"><summary><span id="country-summary">UK demo settings</span> · Change country</summary><input id="country" type="hidden" value="GB"><p class="status" id="country-status">We use your website to suggest the country when possible.</p><div class="counts" role="group" aria-label="Demo country"><button type="button" id="choose-gb" class="count" aria-pressed="true">United Kingdom</button><button type="button" id="choose-us" class="count" aria-pressed="false">United States</button></div></details>
 <label class="field">Opening hours (optional)<input id="hours" maxlength="150" placeholder="e.g. Monday to Friday, 8am to 5pm"></label>
 <label class="field">How should your receptionist sound?<select id="tone"><option value="straightforward">Friendly and straightforward</option><option value="warm">Warm and local</option><option value="professional">Professional and precise</option><option value="reassuring">Calm and reassuring</option></select></label>
 <p class="status" id="tone-status">Suggested tone. Change it to suit your business.</p>
@@ -65,8 +68,8 @@ html,body{max-width:100%;overflow-x:clip}
 <div class="field" id="extra-label">How many extra jobs a month?</div><div class="counts" role="group" aria-labelledby="extra-label"><button type="button" class="count" data-count="1" aria-pressed="true">1</button><button type="button" class="count" data-count="2" aria-pressed="false">2</button><button type="button" class="count" data-count="4" aria-pressed="false">4</button><button type="button" class="count" data-count="8" aria-pressed="false">8</button></div>
 <div class="result" aria-live="polite"><small>Potential extra revenue each month</small><div class="amount" id="monthly">£200</div><p class="annual" id="annual">£2,400 over a year</p></div><p class="note">An illustration of additional jobs you actually win, not a promise. Before job costs, service fees and tax.</p>
 </section>
-<section class="card full"><h2>See your receptionist in action</h2><p class="hint">Here’s how a missed call could become a useful job lead. This is a simulated example, not a live call or booking.</p><div class="scenario-row"><label class="field">Try a different type of call<select id="scenario"><option id="missed-label" value="missed">New job enquiry</option><option value="pricing">Pricing question</option><option value="faq">Common question</option><option value="terminology">Customer uses trade language</option><option value="emergencies">Urgent or emergency call</option></select></label><button class="btn" id="run" type="button">Show my sample call</button></div>
-<div id="conversation" hidden><div class="chat"><div class="bubble agent"><b>Receptionist</b><span id="greeting"></span></div><div class="bubble caller"><b>Customer</b><span id="request"></span></div><div class="bubble agent"><b>Receptionist</b><span id="question"></span></div><div class="bubble caller"><b>Customer</b>Yes please, I can tell you where I am and when I’m free.</div><div class="bubble agent"><b>Receptionist</b><span id="closing">Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.</span></div></div><div class="enquiry"><strong id="capture-label">Example enquiry captured</strong><p id="enquiry-service"></p><p id="enquiry-area"></p><p>Next step: team to call back. No appointment has been booked.</p></div></div>
+<section class="card full"><h2>See your receptionist in action</h2><p class="hint">Here’s how a missed call could become a useful job lead. This is a simulated example, not a live call or booking.</p><div class="scenario-row"><label class="field">Caller language<select id="caller-language"><option id="english-label" value="en">English (UK)</option><option value="es">Español (Spanish)</option></select></label><label class="field">Try a different type of call<select id="scenario"><option id="missed-label" value="missed">New job enquiry</option><option value="pricing">Pricing question</option><option value="faq">Common question</option><option value="terminology">Customer uses trade language</option><option value="emergencies">Urgent or emergency call</option></select></label><button class="btn" id="run" type="button">Show my sample call</button></div>
+<div id="conversation" hidden><div class="scan-row"><button class="btn secondary" id="play-audio" type="button">Listen to sample call</button><button class="btn secondary" id="stop-audio" type="button" disabled>Stop audio</button></div><p class="note" id="spanish-note" hidden>Spanish sample only. Website policies are not translated or confirmed.</p><p class="status" id="audio-status" role="status">Uses a voice on your device when available. No live call.</p><div class="chat"><div class="bubble agent"><b>Receptionist</b><span id="greeting"></span></div><div class="bubble caller"><b>Customer</b><span id="request"></span></div><div class="bubble agent"><b>Receptionist</b><span id="question"></span></div><div class="bubble caller"><b>Customer</b><span id="caller-reply">Yes please, I can tell you where I am and when I’m free.</span></div><div class="bubble agent"><b>Receptionist</b><span id="closing">Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.</span></div></div><div class="enquiry"><strong id="capture-label">Example enquiry captured</strong><p id="enquiry-service"></p><p id="enquiry-area"></p><p id="callback-format"></p><p>Next step: team to call back. No appointment has been booked.</p></div></div>
 </section>
 </div>
 </main>
@@ -97,7 +100,7 @@ const usGeneric=[null,350,'a home service job','I’d like to ask about a job.',
 const defaultServices={GB:'Plumbing repairs, leaking taps, blocked drains',US:'Plumbing repairs, leaking faucets, clogged drains'};
 const countrySettings={GB:{locale:'en-GB',currency:'GBP',symbol:'£',website:'yourbusiness.co.uk'},US:{locale:'en-US',currency:'USD',symbol:'$',website:'yourbusiness.com'}};
 let country='GB',countryChosen=false;
-const enteredValues={},timezones={GB:'Europe/London',US:''};
+const enteredValues={};
 const isUS=()=>country==='US';
 function suggest(text){return (isUS()?usExamples:examples).find(([re])=>re.test(text))||(isUS()?usGeneric:generic);}
 
@@ -106,11 +109,18 @@ const money=n=>new Intl.NumberFormat(countrySettings[country].locale,{style:'cur
 let jobs=1,editedValue=false,editedTone=false,scanSequence=0,scanController=null;
 function update(){const input=$('job-value');const value=input.value.trim()===''?null:Number(input.value);const result=estimate(value,jobs);$('monthly').textContent=result?money(result.monthly):'Enter a job value';$('annual').textContent=result?money(result.annual)+' over a year':'';}
 function useSuggestedValue(){const [,value,label]=suggest($('services').value);if(!editedValue){$('job-value').value=String(value);$('value-note').textContent='Illustrative example for '+label+'. Not an actual average. Change it to your usual price.';}update();}
-function clearCall(){$('conversation').hidden=true;}
+let speechRun=0,speaking=false;
+const audioIds=['greeting','request','question','caller-reply','closing'];
+function stopSpeech(status='Uses a voice on your device when available. No live call.'){
+ speechRun++;
+ if(speaking){speaking=false;try{window.speechSynthesis?.cancel();}catch{}}
+ $('stop-audio').disabled=true;$('play-audio').disabled=false;$('audio-status').textContent=status;
+}
+function clearCall(){stopSpeech();$('conversation').hidden=true;}
 function localize(){
  const us=isUS(),settings=countrySettings[country];
  document.documentElement.lang=settings.locale;
- $('country').value=country;$('currency-symbol').textContent=settings.symbol;$('website').placeholder=settings.website;
+ $('country').value=country;$('country-summary').textContent=us?'US demo settings':'UK demo settings';$('choose-gb').setAttribute('aria-pressed',String(!us));$('choose-us').setAttribute('aria-pressed',String(us));$('english-label').textContent=us?'English (US)':'English (UK)';$('currency-symbol').textContent=settings.symbol;$('website').placeholder=settings.website;
  $('hours').placeholder=us?'e.g. Monday through Friday, 8 AM to 5 PM':'e.g. Monday to Friday, 8am to 5pm';
  $('area').placeholder=us?'Your city or service area':'Your town or service area';
  $('knowledge-faqs').placeholder=us?'e.g. Do you repair faucets? | We take the details and arrange a callback.':'e.g. Do you repair taps? | We take the details and arrange a callback.';
@@ -119,16 +129,13 @@ function localize(){
  $('knowledge-emergencies').placeholder=us?'Tell us what to do with urgent or after-hours calls.':'Tell us what to do with urgent or out-of-hours calls.';
  $('vocabulary-label').textContent=us?'Suggested vocabulary helps your receptionist understand inquiries.':'Suggested vocabulary helps your receptionist understand enquiries.';
  $('missed-label').textContent=us?'New job inquiry':'New job enquiry';$('capture-label').textContent=us?'Example inquiry captured':'Example enquiry captured';
- // Limit options to the selected country; never assume a US time zone.
- $('timezone').querySelectorAll?.('option').forEach(o=>{o.hidden=us?o.value==='Europe/London':o.value!=='Europe/London';o.disabled=o.hidden;});
- $('timezone').value=timezones[country];
+
 }
 function selectCountry(next,manual=false,detected=false){
  if(!Object.hasOwn(countrySettings,next))return;
  if(manual){countryChosen=true;if(scanController){scanSequence++;scanController.abort();scanController=null;$('scan').disabled=false;$('scan-status').textContent='Country changed. Scan your website again.';}}
  if(next!==country){
   if(editedValue)enteredValues[country]=$('job-value').value;
-  timezones[country]=$('timezone').value;
   if($('services').value===defaultServices[country])$('services').value=defaultServices[next];
   country=next;editedValue=Object.hasOwn(enteredValues,country);
   // Remove only unchanged generic suggestions for the previous country.
@@ -139,10 +146,11 @@ function selectCountry(next,manual=false,detected=false){
   if(editedValue){$('job-value').value=enteredValues[country];$('value-note').textContent='Using the job value you entered.';}
   localize();useSuggestedValue();fitTextareas();clearCall();
  }
- $('country-status').textContent=manual?'Using the country you chose.':detected?'Suggested from your website. Change if needed.':'Change this if your business is based elsewhere.';
+ $('country-status').textContent=manual?'Using the country you chose.':detected?'Suggested from your website. Change if needed.':'We use your website to suggest the country when possible.';if(manual)$('country-settings').open=false;
 }
 $('country').addEventListener('change',()=>selectCountry($('country').value,true));
-$('timezone').addEventListener('change',()=>{timezones[country]=$('timezone').value;clearCall();});
+$('choose-gb').addEventListener('click',()=>selectCountry('GB',true));
+$('choose-us').addEventListener('click',()=>selectCountry('US',true));
 
 // Expand textareas after typing, scans, restoring examples and opening hidden sections.
 function fitTextarea(field){
@@ -220,6 +228,7 @@ function sampleScenario(mode,services){
  return {label,request,question:question+callback};
 }
 $('scenario').addEventListener('change',clearCall);
+$('caller-language').addEventListener('change',clearCall);
 const voiceStyles={
  straightforward:{greeting:n=>'Hi, thanks for calling '+n+'. How can I help?',close:'Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.'},
  warm:{greeting:n=>isUS()?'Hi! Thanks for calling '+n+'. How can we help today?':'Hello! Thanks for giving '+n+' a ring. What can we help you with today?',get close(){return isUS()?'Thanks for that. I’ll send your details to the team so they can get back to you. I can’t promise a time yet.':'Lovely, thanks for that. I’ll get your details over to the team and they’ll be in touch. I can’t promise a time just yet.'}},
@@ -243,7 +252,7 @@ function friendlyScanError(error){
  if(error?.name==='AbortError'||/time(?:d)? out|too long/i.test(error?.message||''))return 'The website took too long to respond. Try again or enter your details below.';
  if(error?.status===429)return 'Too many scans just now. Try again in a few minutes.';
  if(/excludes this page/i.test(error?.message||''))return 'This website’s access rules exclude that page. You can enter your details below.';
- if(/refused our access check|does not allow automated/i.test(error?.message||''))return 'The website is not letting us check access from our server. Try again later or enter your details below.';
+ if(/refused our access check|does not allow automated|could not be read \(HTTP (401|403)\)/i.test(error?.message||''))return 'This website blocks automated scanning. You can enter your details below.';
  if(/access rules could not be checked|asked us to slow down/i.test(error?.message||''))return 'We couldn’t check that website just now. Try again later or enter your details below.';
  if(/website address|public (?:business |website |internet)|valid website|login|custom port/i.test(error?.message||''))return 'Check the website address and try again, or enter your business details below.';
  return 'We couldn’t read that website. Try another address or enter your details below.';
@@ -264,6 +273,7 @@ async function scanWebsite(input){
   const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:input,...(countryChosen?{country}:{})}),signal:controller.signal});
   const data=await r.json();if(!r.ok){const err=Error(data.error||'We couldn’t read this website.');err.status=r.status;throw err;}
   if(seq!==scanSequence)return;
+  if(!countryChosen&&!data.country?.code)$('country-status').textContent='We could not identify the country. Change the demo country if needed.';
   if(!countryChosen&&data.country?.code){const untouched=$('services').value===before.services,termsUntouched=knowledgeInput('terminology').value===beforeKnowledge.terminology;selectCountry(data.country.code,false,true);if(untouched)before.services=$('services').value;if(termsUntouched)beforeKnowledge.terminology=knowledgeInput('terminology').value;}
   for(const [key,id] of Object.entries(mapping)){if($(id).value===before[id])$(id).value=String(data.fields?.[key]?.value||'').slice(0,$(id).maxLength);}
   if(!editedTone&&data.tone&&Object.hasOwn(voiceStyles,data.tone.style)){$('tone').value=data.tone.style;$('tone-status').textContent=data.tone.signals?.length?'Suggested from the site’s wording ('+data.tone.signals.join(', ')+'). Edit if needed.':'Suggested tone. The site did not provide enough clues to infer a distinct voice.';}
@@ -280,8 +290,103 @@ $('services').addEventListener('input',()=>{useSuggestedValue();clearCall();});
 $('name').addEventListener('input',clearCall);$('area').addEventListener('input',clearCall);
 $('job-value').addEventListener('input',()=>{editedValue=true;$('value-note').textContent='Using the job value you entered.';update();});
 document.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>{jobs=Number(b.dataset.count);document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
-$('example').addEventListener('click',()=>{scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;$('website').value='';$('hours').value='';$('sources').hidden=true;$('scan-status').textContent='';$('name').value='Example Plumbing';$('services').value=defaultServices[country];$('area').value='Your local area';delete enteredValues[country];editedValue=false;editedTone=false;$('tone').value='straightforward';$('tone-status').textContent='Suggested tone. Change it to suit your business.';terminologyExamples.clear();suggestedTerms.clear();for(const k of knowledgeKeys){knowledgeInput(k).value='';$('status-'+k).textContent='No website evidence yet.';$('evidence-'+k).replaceChildren();$('evidence-'+k).hidden=true;updateKnowledgeCount(k);}$('knowledge-status').textContent='Scan your website for suggested answers, trade language and policies. Add anything important that isn’t on the site.';$('scenario').value='missed';jobs=1;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.count==='1')));useSuggestedValue();fitTextareas();clearCall();});
-$('run').addEventListener('click',()=>{const name=$('name').value.trim()||'your business',area=$('area').value.trim()||'Location to be checked';const scenario=sampleScenario($('scenario').value,$('services').value);const tone=voiceStyles[$('tone').value]||voiceStyles.straightforward;$('greeting').textContent=tone.greeting(name);$('closing').textContent=tone.close;$('request').textContent=scenario.request;$('question').textContent=scenario.question;$('enquiry-service').textContent=(isUS()?'Example inquiry: ':'Example enquiry: ')+scenario.label+(scenario.policy?' · Draft emergency policy: '+scenario.policy:'');$('enquiry-area').textContent='Service area to check: '+area;$('conversation').hidden=false;});
-localize();useSuggestedValue();fitTextareas();
+$('example').addEventListener('click',()=>{if(window.location?.hash?.startsWith('#demo=')&&window.history?.replaceState){window.history.replaceState(null,'',window.location.pathname+window.location.search);}scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;$('website').value='';$('hours').value='';$('sources').hidden=true;$('scan-status').textContent='';$('name').value='Example Plumbing';$('services').value=defaultServices[country];$('area').value='Your local area';delete enteredValues[country];editedValue=false;editedTone=false;$('tone').value='straightforward';$('tone-status').textContent='Suggested tone. Change it to suit your business.';terminologyExamples.clear();suggestedTerms.clear();for(const k of knowledgeKeys){knowledgeInput(k).value='';$('status-'+k).textContent='No website evidence yet.';$('evidence-'+k).replaceChildren();$('evidence-'+k).hidden=true;updateKnowledgeCount(k);}$('knowledge-status').textContent='Scan your website for suggested answers, trade language and policies. Add anything important that isn’t on the site.';$('scenario').value='missed';$('caller-language').value='en';jobs=1;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.count==='1')));useSuggestedValue();fitTextareas();clearCall();});
+// Spanish preview is a scripted conversation, not a translation of unverified site policy.
+const spanishScenarios={
+ pricing:{label:'Pricing inquiry',request:'¿Cuánto me costaría el trabajo?',question:'No tengo un precio confirmado. Le pediré al equipo que prepare un presupuesto.'},
+ faq:{label:'Common question',request:'¿Pueden ayudarme con un trabajo en mi casa?',question:'Tomaré los datos y le pediré al equipo que confirme si puede ayudarle.'},
+ terminology:{label:'Trade language inquiry',request:'Tengo una avería y no sé cómo se llama la pieza. ¿Me pueden ayudar?',question:'¿Puede describirme qué ocurre y dónde está el problema?'},
+ emergencies:{label:'Urgent inquiry',request:'Tengo un problema urgente. ¿Puede venir alguien ahora?',question:'Marcaré la solicitud como urgente, pero no puedo prometer una visita ni una hora de llegada. Si hay peligro inmediato, contacte con los servicios de emergencia.'}
+};
+function spanishScenario(mode,services){
+ const [, ,label]=suggest(services);
+ const tradeSamples={
+ 'plumbing repairs':['Tengo una fuga de agua en la cocina. ¿Me pueden ayudar?','¿Dónde está la fuga y sigue saliendo agua?'],
+ 'water heater work':['El calentador de agua no funciona.','¿No sale agua caliente o hay una fuga?'],
+ 'heating and cooling':['El aire acondicionado o la calefacción no funciona.','¿Qué sistema falla y cuándo empezó el problema?'],
+ 'electrical work':['Tengo un problema con un enchufe.','¿Qué zona está afectada? ¿Hay peligro inmediato?'],
+ 'roofing work':['Tengo un problema con el techo.','¿Puede describirme el problema y dónde está?'],
+ 'painting':['Quisiera un presupuesto para pintar una habitación.','¿Qué habitaciones o superficies hay que pintar?'],
+ 'yard work':['Necesito ayuda con el jardín.','¿Qué trabajo necesita y de qué tamaño es la zona?']
+ };
+ const [request,question]=tradeSamples[label]||['Necesito ayuda con un trabajo en casa.','¿Puede contarme qué trabajo necesita?'];
+ const scenario=mode==='terminology'&&label==='plumbing repairs'?{label:'Trade language inquiry',request:'Se me tapó el desagüe de la cocina.',question:'¿El agua no baja por ese desagüe o por varios?'}:spanishScenarios[mode]||{label,request,question};
+ return {...scenario,question:scenario.question+' ¿Me puede dar su código postal y un número de teléfono para que el equipo le devuelva la llamada?'};
+}
+function selectedLanguage(){return $('caller-language').value==='es'?'es':countrySettings[country].locale;}
+function chooseDeviceVoices(language){
+ let voices=[];try{voices=window.speechSynthesis?.getVoices()||[];}catch{}
+ // Do not send business or customer details to a remote speech service.
+ const local=voices.filter(v=>v.localService===true);
+ const normalize=s=>String(s||'').toLowerCase().replace(/_/g,'-');
+ if(language==='es'){
+  const spanish=local.filter(v=>/^es(?:-|$)/.test(normalize(v.lang)));
+  const preferred=spanish.filter(v=>['es-us','es-mx','es-419'].includes(normalize(v.lang)));
+  return preferred.length?preferred:spanish;
+ }
+ return local.filter(v=>normalize(v.lang)===normalize(language));
+}
+$('play-audio').addEventListener('click',()=>{
+ if($('conversation').hidden)return;
+ stopSpeech();
+ const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance,voices=chooseDeviceVoices(selectedLanguage());
+ if(!synth||!Utterance||!voices.length){$('audio-status').textContent='No matching device voice is available. You can still read the sample conversation.';return;}
+ const run=++speechRun;let remaining=audioIds.length;speaking=true;$('stop-audio').disabled=false;$('play-audio').disabled=true;
+ $('audio-status').textContent='Playing the sample using your device voice.';
+ try{
+  for(let i=0;i<audioIds.length;i++){
+   const utterance=new Utterance($(audioIds[i]).textContent);
+   utterance.voice=voices[i%2&&voices.length>1?1:0];utterance.lang=utterance.voice.lang;utterance.rate=0.95;
+   utterance.onend=()=>{if(run===speechRun&&--remaining===0){speaking=false;stopSpeech('Sample complete.');}};
+   utterance.onerror=()=>{if(run===speechRun)stopSpeech('Audio could not play. You can still read the sample conversation.');};
+   synth.speak(utterance);
+   if(run!==speechRun)break;
+  }
+ }catch{if(run===speechRun)stopSpeech('Audio could not play. You can still read the sample conversation.');}
+});
+$('stop-audio').addEventListener('click',()=>stopSpeech('Audio stopped.'));
+$('run').addEventListener('click',()=>{
+ stopSpeech();
+ const name=$('name').value.trim()||'your business',area=$('area').value.trim()||'Location to be checked';
+ const spanish=selectedLanguage()==='es',scenario=spanish?spanishScenario($('scenario').value,$('services').value):sampleScenario($('scenario').value,$('services').value);
+ const tone=voiceStyles[$('tone').value]||voiceStyles.straightforward;
+ $('greeting').textContent=spanish?'Hola, gracias por llamar a '+name+'. ¿En qué le puedo ayudar?':tone.greeting(name);
+ $('closing').textContent=spanish?'Gracias. Pasaré sus datos al equipo para que le devuelva la llamada. No puedo confirmar una hora todavía.':tone.close;
+ $('request').textContent=scenario.request;$('question').textContent=scenario.question;
+ $('caller-reply').textContent=spanish?'Sí, claro. Le puedo indicar dónde estoy y cuándo estoy disponible.':'Yes please, I can tell you where I am and when I’m free.';
+ audioIds.forEach(id=>$(id).setAttribute('lang',spanish?'es':countrySettings[country].locale));
+ $('enquiry-service').textContent=(isUS()?'Example inquiry: ':'Example enquiry: ')+scenario.label+(scenario.policy?' · Draft emergency policy: '+scenario.policy:'');
+ $('enquiry-area').textContent='Service area to check: '+area;
+ $('callback-format').textContent=isUS()?'Callback number to collect: +1 (area code) and seven-digit local number.':'Callback number to collect: UK number, with +44 for international format.';
+ $('spanish-note').hidden=!spanish;
+ $('conversation').hidden=false;
+});
+// A prepared example is an explicitly supplied, editable snapshot, not a scan.
+// The fragment is local to the browser; loading it never initiates a request.
+function loadPreparedExample(){
+ const fragment=window.location?.hash||'';
+ if(!fragment.startsWith('#demo=')||fragment.length>9000)return;
+ try{
+  const data=JSON.parse(decodeURIComponent(fragment.slice(6)));
+  if(!data||Array.isArray(data)||!Object.hasOwn(countrySettings,data.country))return;
+  if(!['name','services','area','website'].every(key=>typeof data[key]==='string'&&data[key].trim()))return;
+  if(data.website.length>2000)return;
+  const source=new URL(data.website);
+  if(!['https:','http:'].includes(source.protocol)||!source.hostname.includes('.')||source.username||source.password||source.port)return;
+  source.search='';source.hash='';
+  selectCountry(data.country,true);
+  for(const id of ['name','services','area','hours'])if(typeof data[id]==='string')$(id).value=data[id].slice(0,$(id).maxLength);
+  $('website').value=source.href;
+  $('scan-status').textContent='Prepared example from supplied website details, not an automated scan. Check and edit anything before using it.';
+  $('country-status').textContent='Country supplied with this prepared example. Change if needed.';
+  for(const key of knowledgeKeys)if(typeof data[key]==='string'){
+   const field=knowledgeInput(key);field.value=data[key].slice(0,field.maxLength);updateKnowledgeCount(key);
+   $('status-'+key).textContent='Prepared example. Check against the website before use.';
+  }
+  $('knowledge-status').textContent='Prepared example details, not verified by an automated scan. Edit or add anything important.';
+  useSuggestedValue();fitTextareas();clearCall();
+ }catch{}
+}
+localize();useSuggestedValue();fitTextareas();loadPreparedExample();
 </script>
 </body></html>

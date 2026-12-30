@@ -10,11 +10,29 @@ Run node --test tests/*.test.mjs from this folder. No external runtime dependenc
 
 ### UK and US demonstrations
 
-The default is the United Kingdom. Choose the United States for US dollars,
-American phrasing, ZIP codes, and US time zones. If a scan finds a supported
-country in the business address or country-specific domain, it can suggest that
-country; an explicit customer selection takes priority. A .com domain or
-English language setting alone is not sufficient evidence. US job values are
-illustrative and editable, not researched prices or currency conversions.
-Time zone selection is for the demo only; no real appointment, voice call,
-SMS, or payment is made. The crawler still honours site access rules.
+The default is the United Kingdom. The website scan suggests the country from
+reliable business address, country-domain or published service-area evidence;
+a .com domain or English language setting alone is insufficient. A small
+optional country control lets owners correct the country without an upfront
+question. US settings use dollars, American wording and ZIP codes. Job values
+are illustrative and editable, not researched prices or currency conversions.
+No time-zone question is needed in the simulated demo; collect the business
+time zone before a real appointment service is activated.
+
+Select English or Spanish for a written sample and click Listen to hear it
+using an available local device speech voice. English uses the selected
+country's accent; Spanish prioritises US/Mexican/Latin American voices. If a
+matching local voice is unavailable, the transcript stays readable. Spanish
+samples are scripted, not translations of unapproved business policies. Audio
+starts only on request, does not use a paid speech API and stops when the user
+changes the example. This is not a live conversation or phone call.
+
+A website may refuse automated access. Respect that refusal and invite the
+owner to enter the business details manually. No proxy or paid search fallback
+is configured. No real number, appointment, SMS, subscription or payment is
+activated by this demo.
+
+A prepared demonstration can carry an editable public business snapshot in a
+bounded #demo= fragment. It does not contact the website or server, and is
+explicitly labelled as a prepared example rather than a scan. Never put private
+caller or account information, credentials, or secret access links in it.

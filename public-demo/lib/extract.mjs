@@ -99,7 +99,7 @@ export function extractPage(html,url,{preferredCountry}={}){
  const brandStem=s=>normalized(s).replace(/(?:contractors?|services|company|group|solutions)$/,'');
  const isBusinessName=s=>{const n=normalized(s),brand=normalized(bestName?.value||'');return !!brand&&(n===brand||brandStem(brand).length>=6&&brandStem(n)===brandStem(brand));};
  const business=businessCandidates.filter(x=>normalized(x.name)===normalized(bestName?.value||'')).sort((a,b)=>Number(sameDomain(b))-Number(sameDomain(a)))[0];
- const country=businessCountry(business,url,safe);
+ let country=businessCountry(business,url,safe);
  const irrelevantService=s=>boilerplate(s)||/@|https?:\/\/|\bwww\.|\.(?:co\.uk|com|org|net)\b|(?:\+44|0)\s*(?:\d[\s().-]*){8,11}\b/i.test(s)||/^(?:our services|services|all services|home|about(?: us)?|contact(?: us)?|get in touch|view |read more|call |email |why choose|areas|local)|\b(?:gallery|cookie policy|privacy policy|terms and conditions|testimonials|reviews|copyright|social media|follow us)\b/i.test(s);
  if(business){
   add('coverage',list(business.areaServed||business.serviceArea).map(label).filter(Boolean).join(', '),'Business metadata');
@@ -135,6 +135,15 @@ export function extractPage(html,url,{preferredCountry}={}){
  for(const line of lines){for(const re of areaPatterns){const m=line.match(re),candidate=m?.[1]?.trim();if(candidate&&/^[A-Z]/.test(candidate)&&!/(?:everything|all your|a wide range|our customers|all aspects|all types)/i.test(candidate)){pageArea=candidate;break;}}if(pageArea)break;}
  if(!fields.coverage.value)add('coverage',pageArea,'Website service area');
  else if(pageArea&&pageArea.toLowerCase().includes(fields.coverage.value.toLowerCase())&&pageArea.length>fields.coverage.value.length&&/\b(?:and|throughout|surrounding|wider)\b/i.test(pageArea))fields.coverage={value:pageArea,source:url,method:'Website service area'};
+
+ // A service-area statement naming a distinctive US state is additional,
+ // editable evidence; a city name or a .com domain on its own is not.
+ if(!country&&!list(business?.address).some(a=>a&&typeof a==='object'&&a.addressCountry&&!countryCode(a.addressCountry))){
+  const coverage=fields.coverage.value;
+  const stateNames=/\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|West Virginia|Wisconsin|Wyoming)\b/i;
+  const areaEvidence=stateNames.test(coverage)?coverage:[meta.description,...lines].filter(Boolean).map(l=>l.match(/\b(?:we (?:cover|serve)|(?:proudly )?serving|(?:services|work|customers) (?:in|across|throughout))\s+([^.!?]{2,100})/i)?.[1]||'').find(x=>stateNames.test(x)||/,[ ]*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/.test(x));
+  if(areaEvidence)country={code:'US',source:url,method:'Published service area'};
+ }
 
  add('hours',lines.find(x=>/\b(opening hours|business hours|monday\s*(?:to|[-–])\s*friday|mon\s*[-–]\s*fri)\b/i.test(x)&&/\d/.test(x)),'Website excerpt — review');
  function rank(link){const u=new URL(link),p=u.pathname.toLowerCase().replace(/\/$/,'');if(/^\/services?$/.test(p))return 0;if(/^\/(?:about(?:-us)?|contact(?:-us)?|areas(?:-we-cover)?|coverage)$/.test(p))return 1;return 2+p.split('/').filter(Boolean).length;}

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-function mockClient(response){
+function mockClient(response,voices=[],hash=''){
  const element=(value='')=>({value,hidden:false,textContent:'',children:[],handlers:{},maxLength:5000,style:{},scrollHeight:150,offsetHeight:102,clientHeight:100,
   addEventListener(name,handler){const previous=this.handlers[name];this.handlers[name]=previous?(...args)=>{previous(...args);return handler(...args);}:handler;},
   append(...children){this.children.push(...children);},
@@ -14,16 +14,18 @@ function mockClient(response){
  assert.equal(ids.length,new Set(ids).size);
  const fields=Object.fromEntries(ids.map(id=>[id,element()]));
  Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs'});
- if(fields.country)fields.country.value='GB';if(fields.timezone)fields.timezone.value='Europe/London';fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
+ if(fields.country)fields.country.value='GB';fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
  const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
  const textareas=[...html.matchAll(/<textarea[^>]*id="([^"]+)"/g)].map(m=>fields[m[1]]);const details=Array.from({length:4},()=>element());
  const document={documentElement:{lang:'en-GB'},getElementById:id=>fields[id],querySelectorAll:selector=>selector==='textarea'?textareas:selector==='details.knowledge-item'?details:buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
- const requests=[],openings=[];
- const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,window:{open:(...args)=>openings.push(args)},fetch:async(url,opts)=>{requests.push({url,body:JSON.parse(opts.body)});return typeof response==='function'?response(url,opts):{ok:true,json:async()=>response};}});
+ const requests=[],openings=[],utterances=[];let cancellations=0;
+ const speechSynthesis={getVoices:()=>voices,speak:u=>utterances.push(u),cancel:()=>{cancellations++;}};
+ class SpeechSynthesisUtterance{constructor(text){this.text=text;}}
+ const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,window:{open:(...args)=>openings.push(args),speechSynthesis,SpeechSynthesisUtterance,location:{hash}},fetch:async(url,opts)=>{requests.push({url,body:JSON.parse(opts.body)});return typeof response==='function'?response(url,opts):{ok:true,json:async()=>response};}});
  vm.runInContext(script,context);
  const set=(id,value)=>{fields[id].value=value;fields[id].handlers.input?.();fields[id].handlers.change?.();};
  const click=id=>fields[id].handlers.click();
- return {fields,buttons,details,set,click,requests,openings};
+ return {fields,buttons,details,set,click,requests,openings,utterances,get cancellations(){return cancellations;}};
 }
 test('scan loads editable knowledge and links, sample scenarios use data, reset clears findings',async()=>{
  const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Combi boiler servicing'},coverage:{value:'London'},hours:{value:''}},tone:{style:'warm',signals:['friendly','local']},pages:[{url:'https://foo.com/'}],knowledge:{
@@ -125,13 +127,13 @@ test('business knowledge questions are before the business case on all screen si
  assert(html.indexOf('aria-labelledby="knowledge-title"')<html.indexOf('aria-labelledby="case-title"'));
 });
 
-test('US onboarding uses dollars, American sample language, ZIP code and explicit time zone',()=>{
+test('US onboarding uses dollars, American sample language and ZIP code with no mandatory region questions',()=>{
  const c=mockClient({});c.set('country','US');assert.equal(c.fields.monthly.textContent,'$250');
- assert.equal(c.fields.timezone.value,'');c.set('timezone','America/New_York');c.set('services','Plumbing repairs, leaking faucets');c.click('run');
+ assert.equal(c.fields.timezone,undefined);assert.doesNotMatch(html,/<select id="country"/);c.set('services','Plumbing repairs, leaking faucets');c.click('run');
  assert.match(c.fields.request.textContent,/faucet/);assert.match(c.fields.question.textContent,/ZIP code/);
  c.set('job-value','450');c.buttons[1].handlers.click();assert.equal(c.fields.monthly.textContent,'$900');assert.equal(c.fields.annual.textContent,'$10,800 over a year');
  c.set('country','GB');assert.equal(c.fields.monthly.textContent,'£400');
- c.set('country','US');assert.equal(c.fields.monthly.textContent,'$900');assert.equal(c.fields.timezone.value,'America/New_York');
+ c.set('country','US');assert.equal(c.fields.monthly.textContent,'$900');assert.match(c.fields['country-summary'].textContent,/US/);
 });
 test('scan suggests US only with country evidence; user country selection takes precedence',async()=>{
  const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Water heater repairs'},coverage:{value:'Long Island, NY'}},country:{code:'US',source:'https://foo.com/',method:'Business address'},pages:[]};
@@ -139,4 +141,43 @@ test('scan suggests US only with country evidence; user country selection takes 
  assert.equal(c.fields.country.value,'US');assert.equal(c.fields.name.value,'Foo Plumbing');assert.equal(c.fields.area.value,'Long Island, NY');assert.match(c.fields.monthly.textContent,/^\$/);
  c.set('country','GB');assert.equal(c.fields.services.value,'Water heater repairs');assert.equal(c.fields.area.value,'Long Island, NY');
  await c.click('scan');assert.equal(c.fields.country.value,'GB');assert.equal(c.requests.at(-1).body.country,'GB');
+});
+
+test('sample audio uses a local American voice only after play is clicked, and stops when context changes',()=>{
+ const c=mockClient({},[{lang:'en-GB',localService:true,name:'British'},{lang:'en-US',localService:false,name:'Remote'},{lang:'en-US',localService:true,name:'American'}]);
+ c.set('country','US');c.click('run');assert.equal(c.utterances.length,0);assert.match(c.fields['callback-format'].textContent,/\+1/);
+ c.click('play-audio');assert.equal(c.utterances.length,5);assert(c.utterances.every(u=>u.lang==='en-US'&&u.voice.name==='American'));
+ const previous=c.cancellations;c.set('caller-language','es');assert(c.cancellations>previous);assert.equal(c.fields.conversation.hidden,true);
+});
+test('Spanish script handles all scenarios without inventing translated website policies; Spanish audio uses a local voice',()=>{
+ const c=mockClient({},[{lang:'es-MX',localService:true,name:'Spanish'}]);
+ c.set('country','US');c.set('caller-language','es');c.set('name','Foo Plumbing');c.set('knowledge-pricing','We charge $50.');c.set('scenario','pricing');c.click('run');
+ assert.match(c.fields.greeting.textContent,/Foo Plumbing/);assert.match(c.fields.question.textContent,/código postal/);assert.doesNotMatch(c.fields.question.textContent,/\$50/);
+ c.click('play-audio');assert.equal(c.utterances.length,5);assert(c.utterances.every(u=>u.lang==='es-MX'));
+ for(const scenario of ['missed','faq','terminology','emergencies']){c.set('scenario',scenario);c.click('run');assert.match(c.fields.question.textContent,/código postal/);}
+});
+test('no matching device voice means text stays readable and no speech goes to a remote voice',()=>{
+ const c=mockClient({},[{lang:'en-US',localService:false,name:'Remote'}]);c.set('country','US');c.click('run');c.click('play-audio');
+ assert.equal(c.utterances.length,0);assert.match(c.fields['audio-status'].textContent,/device voice/);assert.equal(c.fields.conversation.hidden,false);
+});
+
+test('website access denial gives a clear manual fallback; country override uses two buttons, not picklists',async()=>{
+ const c=mockClient(()=>({ok:false,status:400,json:async()=>({error:'The website could not be read (HTTP 403).'})}));
+ c.set('website','https://www.varsityhomeservice.com/plumbing/?utm_source=chatgpt.com');await c.click('scan');
+ assert.match(c.fields['scan-status'].textContent,/blocks automated scanning/);
+ assert.match(c.fields['scan-status'].textContent,/enter your details below/);
+ assert.equal(c.requests.length,1);assert.match(c.fields['country-summary'].textContent,/UK/);
+ c.click('choose-us');assert.equal(c.fields.country.value,'US');assert.match(c.fields['country-summary'].textContent,/US/);assert.equal(c.fields.monthly.textContent,'$250');
+ c.click('choose-gb');assert.equal(c.fields.country.value,'GB');assert.equal(c.fields.monthly.textContent,'£200');
+ assert(html.indexOf('id="website"')<html.indexOf('id="country-settings"'));
+});
+
+test('a prepared example can safely open with business facts without performing a website scan',()=>{
+ const payload={name:'Example US Plumbing',services:'Leaking faucet repair and water heaters',area:'Long Island, New York',country:'US',website:'https://foo.com/plumbing/'};
+ const c=mockClient({},[],'#demo='+encodeURIComponent(JSON.stringify(payload)));
+ assert.equal(c.fields.name.value,payload.name);assert.equal(c.fields.services.value,payload.services);assert.equal(c.fields.area.value,payload.area);
+ assert.equal(c.fields.country.value,'US');assert.equal(c.fields.website.value,payload.website);assert.equal(c.requests.length,0);
+ assert.match(c.fields['scan-status'].textContent,/Prepared example/);assert.match(c.fields['scan-status'].textContent,/not an automated scan/);
+ const bad=mockClient({},[],'#demo='+encodeURIComponent(JSON.stringify({...payload,website:'javascript:alert(1)'})));
+ assert.equal(bad.fields.name.value,'Example Plumbing');assert.equal(bad.requests.length,0);
 });
