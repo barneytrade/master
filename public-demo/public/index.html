@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'">
 <title>TradeRelay | Never miss a job</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#132823;background:#f4f7f5;font-synthesis:none;--green:#11644c;--ink:#132823;--muted:#50675f;--line:#dce6df}
@@ -13,6 +13,7 @@
 
 /* Forms must fit even when a mobile screen has very little space. */
 #scan-status:empty{display:none}
+.audio-fallback{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f7faf8;min-width:0}.audio-fallback audio{display:block;width:100%;max-width:100%;margin-top:8px}
 .guide-panel{margin:16px 0;padding:16px;border:1px solid #b7cfc1;background:#f0f7f3;border-radius:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .guide-panel .hint{margin-bottom:9px}.guide-panel .field{margin-top:9px}.guide-panel .field textarea{background:#fff;min-height:85px}
 .guide-answer{max-width:100%;overflow-y:hidden;resize:vertical;line-height:1.5;overflow-wrap:anywhere}
@@ -46,7 +47,7 @@ html,body{max-width:100%;overflow-x:clip}
 <div class="hero"><h1>Never miss your next job.</h1><p>Meet the receptionist that answers when you’re on a job, captures the details and helps you win more work.</p></div>
 <div class="layout">
 <section class="card full" aria-labelledby="business-title"><h2 id="business-title">Make it yours</h2><p class="hint">If you have a website, we can use it to find what you do and where you work. You can change anything we find.</p>
-<label class="field">Your website<input id="website" type="text" inputmode="url" enterkeyhint="go" placeholder="yourbusiness.co.uk" maxlength="2000" autocomplete="off"></label>
+<label class="field">Your website<input id="website" type="text" inputmode="url" enterkeyhint="go" placeholder="Enter your website address" maxlength="2000" autocomplete="off"></label>
 <div class="scan-row"><button class="btn" id="scan" type="button">Scan my website</button><button class="guide-link" id="guide-start" type="button">Set up without a website</button></div>
 <p class="status" id="scan-status" role="status"></p>
 <div id="sources" class="sources" hidden></div>
@@ -95,7 +96,7 @@ html,body{max-width:100%;overflow-x:clip}
 <div class="result" aria-live="polite"><small>Potential extra revenue each month</small><div class="amount" id="monthly">£200</div><p class="annual" id="annual">£2,400 over a year</p></div><p class="note">An illustration of additional jobs you actually win, not a promise. Before job costs, service fees and tax.</p>
 </section>
 <section class="card full"><h2>See your receptionist in action</h2><p class="hint">Here’s how a missed call could become a useful job lead. This is a simulated example, not a live call or booking.</p><div class="scenario-row"><label class="field">Caller language<select id="caller-language"><option id="english-label" value="en">English (UK)</option><option value="es">Español (Spanish)</option></select></label><label class="field">Try a different type of call<select id="scenario"><option id="missed-label" value="missed">New job enquiry</option><option value="pricing">Pricing question</option><option value="faq">Common question</option><option value="terminology">Customer uses trade language</option><option value="emergencies">Urgent or emergency call</option></select></label><button class="btn" id="run" type="button">Show my sample call</button></div>
-<div id="conversation" hidden><div class="scan-row"><button class="btn secondary" id="play-audio" type="button">Listen to sample call</button><button class="btn secondary" id="stop-audio" type="button" disabled>Stop audio</button></div><p class="note" id="spanish-note" hidden>Spanish sample only. Website policies are not translated or confirmed.</p><p class="status" id="audio-status" role="status">Uses a voice on your device when available. No live call.</p><div class="chat"><div class="bubble agent"><b>Receptionist</b><span id="greeting"></span></div><div class="bubble caller"><b>Customer</b><span id="request"></span></div><div class="bubble agent"><b>Receptionist</b><span id="question"></span></div><div class="bubble caller"><b>Customer</b><span id="caller-reply">Yes please, I can tell you where I am and when I’m free.</span></div><div class="bubble agent"><b>Receptionist</b><span id="closing">Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.</span></div></div><div class="enquiry"><strong id="capture-label">Example enquiry captured</strong><p id="enquiry-service"></p><p id="enquiry-area"></p><p id="callback-format"></p><p id="enquiry-next">Next step: team to call back.</p><p>No appointment has been booked or action taken.</p></div></div>
+<div id="conversation" hidden><div class="scan-row"><button class="btn secondary" id="play-audio" type="button">Listen to sample call</button><button class="btn secondary" id="stop-audio" type="button" disabled>Stop audio</button></div><p class="note" id="spanish-note" hidden>Spanish sample only. Website policies are not translated or confirmed.</p><p class="status" id="audio-status" role="status">Uses a voice on your device when available. No live call.</p><div id="audio-fallback" class="audio-fallback" hidden><p class="small">Generic English receptionist greeting. This is a recording, not a personalised call.</p><audio id="recorded-audio" controls preload="none" src="/sample-receptionist.mp3" aria-label="Recorded example receptionist greeting">Your browser cannot play this recording.</audio></div><div class="chat"><div class="bubble agent"><b>Receptionist</b><span id="greeting"></span></div><div class="bubble caller"><b>Customer</b><span id="request"></span></div><div class="bubble agent"><b>Receptionist</b><span id="question"></span></div><div class="bubble caller"><b>Customer</b><span id="caller-reply">Yes please, I can tell you where I am and when I’m free.</span></div><div class="bubble agent"><b>Receptionist</b><span id="closing">Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.</span></div></div><div class="enquiry"><strong id="capture-label">Example enquiry captured</strong><p id="enquiry-service"></p><p id="enquiry-area"></p><p id="callback-format"></p><p id="enquiry-next">Next step: team to call back.</p><p>No appointment has been booked or action taken.</p></div></div>
 </section>
 </div>
 </main>
@@ -124,7 +125,7 @@ const usExamples=[
 ];
 const usGeneric=[null,350,'a home service job','I’d like to ask about a job.','Could you tell me what work you need?'];
 const defaultServices={GB:'Plumbing repairs, leaking taps, blocked drains',US:'Plumbing repairs, leaking faucets, clogged drains'};
-const countrySettings={GB:{locale:'en-GB',currency:'GBP',symbol:'£',website:'yourbusiness.co.uk'},US:{locale:'en-US',currency:'USD',symbol:'$',website:'yourbusiness.com'}};
+const countrySettings={GB:{locale:'en-GB',currency:'GBP',symbol:'£'},US:{locale:'en-US',currency:'USD',symbol:'$'}};
 let country='GB',countryChosen=false;
 const enteredValues={};
 const isUS=()=>country==='US';
@@ -135,10 +136,12 @@ const money=n=>new Intl.NumberFormat(countrySettings[country].locale,{style:'cur
 let jobs=1,editedValue=false,editedTone=false,scanSequence=0,scanController=null;
 function update(){const input=$('job-value');const value=input.value.trim()===''?null:Number(input.value);const result=estimate(value,jobs);$('monthly').textContent=result?money(result.monthly):'Enter a job value';$('annual').textContent=result?money(result.annual)+' over a year':'';}
 function useSuggestedValue(){const [,value,label]=suggest($('services').value);if(!editedValue){$('job-value').value=String(value);$('value-note').textContent='Illustrative example for '+label+'. Not an actual average. Change it to your usual price.';}update();}
-let speechRun=0,speaking=false;
+let speechRun=0,speaking=false,speechTimer=null,activeUtterances=[];
 const audioIds=['greeting','request','question','caller-reply','closing'];
 function stopSpeech(status='Uses a voice on your device when available. No live call.'){
- speechRun++;
+ speechRun++;clearTimeout(speechTimer);speechTimer=null;activeUtterances=[];
+ try{const recording=$('recorded-audio');recording.pause();recording.currentTime=0;}catch{}
+ $('audio-fallback').hidden=true;
  if(speaking){speaking=false;try{window.speechSynthesis?.cancel();}catch{}}
  $('stop-audio').disabled=true;$('play-audio').disabled=false;$('audio-status').textContent=status;
 }
@@ -146,7 +149,7 @@ function clearCall(){stopSpeech();$('conversation').hidden=true;}
 function localize(){
  const us=isUS(),settings=countrySettings[country];
  document.documentElement.lang=settings.locale;
- $('country').value=country;$('country-summary').textContent=us?'US demo settings':'UK demo settings';$('choose-gb').setAttribute('aria-pressed',String(!us));$('choose-us').setAttribute('aria-pressed',String(us));$('english-label').textContent=us?'English (US)':'English (UK)';$('currency-symbol').textContent=settings.symbol;$('website').placeholder=settings.website;
+ $('country').value=country;$('country-summary').textContent=us?'US demo settings':'UK demo settings';$('choose-gb').setAttribute('aria-pressed',String(!us));$('choose-us').setAttribute('aria-pressed',String(us));$('english-label').textContent=us?'English (US)':'English (UK)';$('currency-symbol').textContent=settings.symbol;$('website').placeholder='Enter your website address';
  $('hours').placeholder=us?'e.g. Monday through Friday, 8 AM to 5 PM':'e.g. Monday to Friday, 8am to 5pm';
  $('area').placeholder=us?'Your city or service area':'Your town or service area';
  $('knowledge-faqs').placeholder=us?'e.g. Do you repair faucets? | We take the details and arrange a callback.':'e.g. Do you repair taps? | We take the details and arrange a callback.';
@@ -402,7 +405,7 @@ function friendlyScanError(error){
 }
 $('scan').addEventListener('click',()=>{
  const input=$('website').value.trim();
- if(!isWebsiteInput(input)){$('scan-status').textContent='Enter your website address, for example '+countrySettings[country].website+'.';if(!input)startGuide({resume:true});return;}
+ if(!isWebsiteInput(input)){$('scan-status').textContent='Enter your website address.';if(!input)startGuide({resume:true});return;}
  return scanWebsite(input);
 });
 async function scanWebsite(input){
@@ -468,26 +471,42 @@ function chooseDeviceVoices(language){
   const preferred=spanish.filter(v=>['es-us','es-mx','es-419'].includes(normalize(v.lang)));
   return preferred.length?preferred:spanish;
  }
- return local.filter(v=>normalize(v.lang)===normalize(language));
+ const exact=local.filter(v=>normalize(v.lang)===normalize(language));
+ return exact.length?exact:local.filter(v=>/^en(?:-|$)/.test(normalize(v.lang)));
+}
+function recordedFallback(message,playNow=false){
+ stopSpeech(message);$('audio-fallback').hidden=false;
+ const run=speechRun,recording=$('recorded-audio');
+ if(playNow){
+  try{const started=recording.play();started?.catch(()=>{if(run===speechRun)$('audio-status').textContent=message+' Tap play on the recording.';});}catch{if(run===speechRun)$('audio-status').textContent=message+' Tap play on the recording.';}
+ }
+
 }
 $('play-audio').addEventListener('click',()=>{
  if($('conversation').hidden)return;
  stopSpeech();
  const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance,voices=chooseDeviceVoices(selectedLanguage());
- if(!synth||!Utterance||!voices.length){$('audio-status').textContent='No matching device voice is available. You can still read the sample conversation.';return;}
+ if(!synth||!Utterance||!voices.length){recordedFallback('No matching device voice is available. You can listen to this recorded example instead.',selectedLanguage()!=='es');return;}
  const run=++speechRun;let remaining=audioIds.length;speaking=true;$('stop-audio').disabled=false;$('play-audio').disabled=true;
- $('audio-status').textContent='Playing the sample using your device voice.';
+ const fallbackAccent=selectedLanguage()!=='es'&&String(voices[0].lang).toLowerCase().replace(/_/g,'-')!==selectedLanguage().toLowerCase();
+ $('audio-status').textContent=fallbackAccent?'Playing with a different English accent available on your device.':'Playing the sample using your device voice.';
+ speechTimer=setTimeout(()=>{if(run===speechRun)recordedFallback('The device voice did not start. Tap play on the recorded example.');},5000);
+ speechTimer?.unref?.();
  try{
   for(let i=0;i<audioIds.length;i++){
    const utterance=new Utterance($(audioIds[i]).textContent);
    utterance.voice=voices[i%2&&voices.length>1?1:0];utterance.lang=utterance.voice.lang;utterance.rate=0.95;
-   utterance.onend=()=>{if(run===speechRun&&--remaining===0){speaking=false;stopSpeech('Sample complete.');}};
-   utterance.onerror=()=>{if(run===speechRun)stopSpeech('Audio could not play. You can still read the sample conversation.');};
-   synth.speak(utterance);
+   utterance.onstart=()=>{if(run===speechRun){clearTimeout(speechTimer);speechTimer=null;}};
+   utterance.onend=()=>{if(run===speechRun){clearTimeout(speechTimer);speechTimer=null;if(--remaining===0){speaking=false;stopSpeech('Sample complete.');}}};
+   utterance.onerror=()=>{if(run===speechRun)recordedFallback('Device audio could not play. Tap play on the recorded example.');};
+   activeUtterances.push(utterance);synth.speak(utterance);
    if(run!==speechRun)break;
   }
- }catch{if(run===speechRun)stopSpeech('Audio could not play. You can still read the sample conversation.');}
+ }catch{if(run===speechRun)recordedFallback('Device audio could not play. Tap play on the recorded example.');}
 });
+$('recorded-audio').addEventListener('play',()=>{if(!$('audio-fallback').hidden)$('stop-audio').disabled=false;});
+for(const event of ['pause','ended'])$('recorded-audio').addEventListener(event,()=>{if(!speaking)$('stop-audio').disabled=true;});
+$('recorded-audio').addEventListener('error',()=>{if(!$('audio-fallback').hidden)$('audio-status').textContent='The recording could not play. Try opening the demo in Safari or another browser.';});
 $('stop-audio').addEventListener('click',()=>stopSpeech('Audio stopped.'));
 $('run').addEventListener('click',()=>{
  stopSpeech();
@@ -533,5 +552,7 @@ function loadPreparedExample(){
  }catch{}
 }
 localize();useSuggestedValue();fitTextareas();loadPreparedExample();
+// Ask the browser to initialise its voice list before the first playback tap.
+try{window.speechSynthesis?.getVoices();}catch{}
 </script>
 </body></html>

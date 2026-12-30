@@ -13,20 +13,21 @@ function mockClient(response,voices=[],hash=''){
  const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
  assert.equal(ids.length,new Set(ids).size);
  const fields=Object.fromEntries(ids.map(id=>[id,element()]));
- for(const id of ['guide-panel','guide-success'])if(fields[id])fields[id].hidden=true;
+ for(const id of ['guide-panel','guide-success','audio-fallback'])if(fields[id])fields[id].hidden=true;
  Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs, leaking taps, blocked drains'});
  if(fields.country)fields.country.value='GB';fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
  const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
  const textareas=[...html.matchAll(/<textarea[^>]*id="([^"]+)"/g)].map(m=>fields[m[1]]);const details=Array.from({length:4},()=>element());
  const document={documentElement:{lang:'en-GB'},getElementById:id=>fields[id],querySelectorAll:selector=>selector==='textarea'?textareas:selector==='details.knowledge-item'?details:buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
- const requests=[],openings=[],utterances=[];let cancellations=0;
+ const requests=[],openings=[],utterances=[];let cancellations=0,recordedPlays=0,recordedPauses=0;
+ if(fields['recorded-audio'])Object.assign(fields['recorded-audio'],{currentTime:0,play(){recordedPlays++;return Promise.resolve();},pause(){recordedPauses++;}});
  const speechSynthesis={getVoices:()=>voices,speak:u=>utterances.push(u),cancel:()=>{cancellations++;}};
  class SpeechSynthesisUtterance{constructor(text){this.text=text;}}
  const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,window:{open:(...args)=>openings.push(args),speechSynthesis,SpeechSynthesisUtterance,location:{hash}},fetch:async(url,opts)=>{requests.push({url,body:JSON.parse(opts.body)});return typeof response==='function'?response(url,opts):{ok:true,json:async()=>response};}});
  vm.runInContext(script,context);
  const set=(id,value)=>{fields[id].value=value;fields[id].handlers.input?.();fields[id].handlers.change?.();};
  const click=id=>fields[id].handlers.click();
- return {fields,buttons,details,set,click,requests,openings,utterances,get cancellations(){return cancellations;}};
+ return {fields,buttons,details,set,click,requests,openings,utterances,get cancellations(){return cancellations;},get recordedPlays(){return recordedPlays;},get recordedPauses(){return recordedPauses;}};
 }
 test('scan loads editable knowledge and links, sample scenarios use data, reset clears findings',async()=>{
  const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Combi boiler servicing'},coverage:{value:'London'},hours:{value:''}},tone:{style:'warm',signals:['friendly','local']},pages:[{url:'https://foo.com/'}],knowledge:{
@@ -159,7 +160,7 @@ test('Spanish script handles all scenarios without inventing translated website 
 });
 test('no matching device voice means text stays readable and no speech goes to a remote voice',()=>{
  const c=mockClient({},[{lang:'en-US',localService:false,name:'Remote'}]);c.set('country','US');c.click('run');c.click('play-audio');
- assert.equal(c.utterances.length,0);assert.match(c.fields['audio-status'].textContent,/device voice/);assert.equal(c.fields.conversation.hidden,false);
+ assert.equal(c.utterances.length,0);assert.match(c.fields['audio-status'].textContent,/device voice/);assert.equal(c.fields.conversation.hidden,false);assert.equal(c.fields['audio-fallback'].hidden,false);assert.equal(c.recordedPlays,1);
 });
 
 test('website access denial gives a clear manual fallback; country override uses two buttons, not picklists',async()=>{
@@ -224,4 +225,24 @@ test('text file import fills a question, rejects unsupported files and never sen
  c.click('guide-import');assert.match(c.fields['guide-document-status'].textContent,/3 clearly labelled/);
  c.click('guide-skip');c.click('guide-skip');c.click('guide-skip');
  assert.equal(c.fields.name.value,'ACME Heating');assert.equal(c.fields['guide-document'].value,'');assert.equal(c.requests.length,0);
+});
+
+test('a local English voice is used when the exact selected accent is unavailable',()=>{
+ const c=mockClient({},[{lang:'en-GB',localService:true,name:'British'},{lang:'en-US',localService:false,name:'Remote'}]);
+ c.set('country','US');c.click('run');c.click('play-audio');assert.equal(c.utterances.length,5);
+ assert(c.utterances.every(u=>u.voice.name==='British'));assert.equal(c.recordedPlays,0);assert.match(c.fields['audio-status'].textContent,/different English accent/);c.click('stop-audio');
+});
+test('an empty device voice list uses the standard recorded greeting instead of a silent button',()=>{
+ const c=mockClient({});c.click('run');c.click('play-audio');assert.equal(c.utterances.length,0);assert.equal(c.recordedPlays,1);assert.equal(c.fields['audio-fallback'].hidden,false);
+ assert.match(html,/media-src 'self'/);assert.match(html,/<audio[^>]+src="\/sample-receptionist.mp3"/);
+ c.set('name','Another business');assert.equal(c.fields['audio-fallback'].hidden,true);assert(c.recordedPauses>0);
+});
+test('speech errors expose the recording and no second attempt sends user details to an unknown voice',()=>{
+ const c=mockClient({},[{lang:'en-GB',localService:true,name:'British'}]);c.click('run');c.click('play-audio');c.utterances[0].onerror();
+ assert.equal(c.fields['audio-fallback'].hidden,false);assert.equal(c.recordedPlays,0);assert.equal(c.fields['play-audio'].disabled,false);
+});
+test('website address placeholder has no country-specific domain',()=>{
+ const c=mockClient({});assert.match(html,/id="website"[^>]*placeholder="Enter your website address"/);
+ c.set('country','US');assert.equal(c.fields.website.placeholder,'Enter your website address');c.set('country','GB');assert.equal(c.fields.website.placeholder,'Enter your website address');
+ c.set('website','');c.click('scan');assert.doesNotMatch(c.fields['scan-status'].textContent,/co\.uk|\.com/);
 });

@@ -20,9 +20,12 @@ No time-zone question is needed in the simulated demo; collect the business
 time zone before a real appointment service is activated.
 
 Select English or Spanish for a written sample and click Listen to hear it
-using an available local device speech voice. English uses the selected
-country's accent; Spanish prioritises US/Mexican/Latin American voices. If a
-matching local voice is unavailable, the transcript stays readable. Spanish
+using an available local device speech voice. English prefers the selected country's accent but can use another local
+English voice; Spanish prioritises US/Mexican/Latin American voices. If no
+matching local voice is available or speech fails, a static, generic English
+receptionist greeting is provided as an MP3 with native playback controls.
+The recording is not personalised or a production voice. No business data
+is sent to third-party speech services. Spanish
 samples are scripted, not translations of unapproved business policies. Audio
 starts only on request, does not use a paid speech API and stops when the user
 changes the example. This is not a live conversation or phone call.
