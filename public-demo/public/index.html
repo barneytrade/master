@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'; media-src 'self'; frame-src 'none'; object-src 'none'">
+<title>TradeRelay | Never miss a job</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#132823;background:#f4f7f5;font-synthesis:none;--green:#11644c;--ink:#132823;--muted:#50675f;--line:#dce6df}
+*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #75c3a4;outline-offset:2px}.wrap{width:min(100% - 32px,1080px);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;gap:15px}.brand{font-weight:850;font-size:24px;letter-spacing:-.07em;display:flex;align-items:center;gap:9px}.mark{display:grid;place-items:center;background:var(--green);color:white;border-radius:10px;width:32px;height:32px;letter-spacing:0}.brand span:last-child{color:var(--green)}.demo-label{font-size:13px;font-weight:650;color:var(--muted)}.hero{padding:46px 0 35px;max-width:720px}.hero h1{font-size:clamp(40px,6vw,67px);line-height:1.03;letter-spacing:-.065em;margin:0 0 16px}.hero p{font-size:19px;line-height:1.5;color:var(--muted);max-width:620px;margin:0}.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:19px;padding:26px;box-shadow:0 6px 24px #123b2710;margin-bottom:20px}.card h2{font-size:24px;margin:0 0 8px;letter-spacing:-.035em}.card h3{font-size:17px;margin:0 0 9px}.hint{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 17px}.field{display:block;font-weight:650;font-size:14px;margin:15px 0 0}.field input,.field textarea,.field select{display:block;width:100%;margin-top:7px;border:1px solid #c7d7ce;border-radius:10px;padding:12px;color:var(--ink);background:#fcfefc;min-height:48px}.field textarea{min-height:95px;resize:vertical;line-height:1.5}.btn{border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:750;padding:12px 16px;min-height:46px}.btn:hover{background:#0a513b}.secondary{border:1px solid #b7cfc1;background:#fff;color:var(--green)}.secondary:hover{background:#eaf4ee}.example{margin-top:15px}.small{font-size:13px;line-height:1.5;color:var(--muted)}.money{display:flex;align-items:center;position:relative;margin-top:7px}.money span{position:absolute;left:14px;color:var(--muted);font-size:20px}.money input{padding-left:32px;font-size:23px;font-weight:750;margin:0}.counts{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}.count{min-width:55px;min-height:44px;border:1px solid #b9cec1;background:white;color:var(--ink);border-radius:10px;font-weight:750}.count[aria-pressed="true"]{background:var(--green);color:white;border-color:var(--green)}.result{padding:22px;border-radius:14px;background:#e9f5ed;margin-top:21px}.result small{display:block;color:#305d4f;font-weight:650;font-size:14px}.amount{font-size:clamp(34px,4vw,49px);line-height:1.15;letter-spacing:-.045em;font-weight:800;color:var(--green);margin:7px 0 3px;overflow-wrap:anywhere}.annual{font-size:16px;color:#305d4f;margin:0}.note{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.45}.full{grid-column:1/-1}.chat{display:grid;gap:10px;margin-top:18px;max-width:720px}.bubble{padding:13px 16px;line-height:1.5;border-radius:12px;max-width:90%;font-size:15px;overflow-wrap:anywhere}.agent{background:#e9f5ed;justify-self:start}.caller{background:#f1f3f2;justify-self:end}.bubble b{display:block;font-size:12px;margin-bottom:4px;color:var(--muted)}.enquiry{background:#f7faf8;border:1px solid var(--line);padding:14px;border-radius:12px;margin-top:14px}.enquiry strong{display:block;margin-bottom:5px}.enquiry p{margin:4px 0;font-size:14px;color:var(--muted)}.footer{border-top:1px solid var(--line);margin-top:8px;padding:24px 0 40px;font-size:13px;color:var(--muted);line-height:1.5}.scan-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.search-link{display:inline-flex;text-decoration:none;align-items:center;justify-content:center}.sources{padding:10px 0;color:var(--muted);font-size:13px;line-height:1.6}.sources a{overflow-wrap:anywhere;color:var(--green)}.status{font-size:13px;margin:9px 0 0;color:var(--muted)}.knowledge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.knowledge-item{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fcfefc}.knowledge-item summary{font-weight:750;cursor:pointer;display:list-item;list-style-position:inside;line-height:1.5}.knowledge-count{font-size:12px;color:var(--muted);font-weight:600;margin-left:5px}.knowledge-item textarea{font-size:14px;min-height:110px;background:white}.knowledge-evidence{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0;padding-left:18px}.knowledge-evidence a{color:var(--green)}.scenario-row{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.scenario-row .field{flex:1;min-width:220px;max-width:360px;margin:0}.scenario-row .btn{margin-bottom:1px}[hidden]{display:none!important}@media(max-width:720px){.layout{grid-template-columns:1fr;gap:0}.knowledge-grid{grid-template-columns:1fr}.hero{padding:25px 0 24px}.hero p{font-size:17px}.card{padding:20px}.wrap{width:calc(100% - 24px)}header{padding:17px 0}.brand{font-size:23px}.demo-label{font-size:12px}}
+
+/* Forms must fit even when a mobile screen has very little space. */
+#scan-status:empty{display:none}
+.audio-fallback{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f7faf8;min-width:0}.audio-fallback audio{display:block;width:100%;max-width:100%;margin-top:8px}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.setup-option{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fcfefc;cursor:pointer;min-width:0}.setup-option:has(input:checked){border-color:#83b59c;background:#f0f7f3}.setup-option input{flex:0 0 20px;width:20px;height:20px;margin:1px 0 0;accent-color:var(--green);cursor:pointer}.setup-option span{min-width:0;overflow-wrap:anywhere}.setup-option strong{display:block;font-size:15px;line-height:1.4}.setup-option small{display:block;font-size:13px;line-height:1.45;margin-top:4px;color:var(--muted)}.setup-more{margin-top:22px!important}.setup-error{color:#95421f;font-size:13px;line-height:1.5;margin-top:8px}.setup-error:empty{display:none}.signup-summary{background:#f0f7f3;border:1px solid #dce6df;border-radius:12px;padding:15px;margin:14px 0}.signup-summary strong{overflow-wrap:anywhere}.signup-summary ul{padding-left:20px;line-height:1.55;font-size:14px;margin:8px 0 0}.signup-form{max-width:580px}.signup-complete{padding:16px;border:1px solid #b7cfc1;border-radius:12px;background:#f0f7f3}.signup-complete p,.signup-complete li{line-height:1.5}.signup-complete ol{padding-left:22px;font-size:14px;color:var(--muted)}@media(max-width:720px){.setup-grid{grid-template-columns:minmax(0,1fr)}.setup-option{padding:13px}}
+.guide-panel{margin:16px 0;padding:16px;border:1px solid #b7cfc1;background:#f0f7f3;border-radius:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.guide-panel .hint{margin-bottom:9px}.guide-panel .field{margin-top:9px}.guide-panel .field textarea{background:#fff;min-height:85px}
+.guide-answer{max-width:100%;overflow-y:hidden;resize:vertical;line-height:1.5;overflow-wrap:anywhere}
+.guide-panel .scan-row{gap:8px}.guide-panel .guide-progress{font-size:12px;color:var(--muted);margin:0 0 8px}
+.guide-panel .guide-doc{margin:16px 0 0;border-top:1px solid #cadfd2;padding:12px 0 0}
+.guide-doc summary{cursor:pointer;font-size:14px;font-weight:650;color:var(--green)}
+.guide-panel [type=file]{font-size:13px;max-width:100%;min-width:0;padding:8px}
+.guide-panel .guide-error{color:#95421f;min-height:0;font-size:13px}
+.guide-panel .guide-error:empty{display:none}.guide-link{padding:0;border:0;background:transparent;color:var(--green);font:inherit;font-weight:650;text-decoration:underline;cursor:pointer;text-align:left}
+.guide-success{border-radius:12px;background:#e9f5ed;color:#275a45;padding:12px 14px;margin-top:12px;font-size:14px}
+.country-settings{margin:10px 0 4px;color:var(--muted);font-size:13px}
+.country-settings summary{cursor:pointer;line-height:1.6;overflow-wrap:anywhere}
+.country-settings .count{padding:8px 12px;font-size:13px;font-weight:650}
+.country-settings .counts{margin:7px 0 0}
+
+html,body{max-width:100%;overflow-x:clip}
+.layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+.card,.field,.knowledge-item,.scenario-row,.sources,.money,.result{min-width:0;max-width:100%}
+.card,.knowledge-item,.status,.knowledge-evidence,.note,.hint{overflow-wrap:anywhere}
+.field input,.field textarea,.field select{min-width:0;max-width:100%}
+.field textarea{overflow-y:hidden;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+.scan-row .btn,.scenario-row .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.scenario-row .field{min-width:min(220px,100%)}
+@media(max-width:720px){.layout,.knowledge-grid{grid-template-columns:minmax(0,1fr)}.scenario-row .field{flex:1 1 100%;max-width:100%}.card{padding:clamp(14px,5vw,20px)}.wrap{min-width:0}.demo-label{max-width:42%;text-align:right}.field input,.field textarea,.field select,.knowledge-item textarea{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><span class="mark" aria-hidden="true">↗</span><div>Trade<span>Relay</span></div></div><span class="demo-label">Interactive demo</span></header>
+<main>
+<div class="hero"><h1>Never miss your next job.</h1><p>Meet the receptionist that answers when you’re on a job, captures the details and helps you win more work.</p></div>
+<div class="layout">
+<section class="card full" aria-labelledby="business-title"><h2 id="business-title">Make it yours</h2><p class="hint">If you have a website, we can use it to find what you do and where you work. You can change anything we find.</p>
+<label class="field">Your website<input id="website" type="text" inputmode="url" enterkeyhint="go" placeholder="Enter your website address" maxlength="2000" autocomplete="off"></label>
+<div class="scan-row"><button class="btn" id="scan" type="button">Scan my website</button><button class="guide-link" id="guide-start" type="button">Set up without a website</button></div>
+<p class="status" id="scan-status" role="status"></p>
+<div id="sources" class="sources" hidden></div>
+<div id="guide-panel" class="guide-panel" hidden>
+<h3>Let's set up your receptionist together</h3><p class="hint">A few short answers are all we need. You can change them afterwards.</p>
+<p class="guide-progress" id="guide-progress" role="status"></p>
+<label class="field" for="guide-answer" id="guide-question"></label><p class="small" id="guide-help"></p>
+<textarea id="guide-answer" class="guide-answer" maxlength="2600" rows="3" aria-describedby="guide-help guide-error" style="display:block;width:100%;border:1px solid #c7d7ce;border-radius:10px;padding:12px;color:var(--ink);background:#fff;font-size:16px"></textarea>
+<p id="guide-error" class="guide-error" role="status"></p>
+<div class="scan-row"><button class="btn" id="guide-next" type="button">Next</button><button class="btn secondary" id="guide-back" type="button">Back</button><button class="guide-link" id="guide-skip" type="button">Skip for now</button><button class="guide-link" id="guide-close" type="button">Close questions</button></div>
+<details class="guide-doc" id="guide-doc"><summary>Already have a brochure or price list?</summary>
+<p class="small">Paste text from a PDF, Word document or website, or choose a text or CSV file. We’ll pick out clearly labelled details. Nothing is uploaded.</p>
+<label class="field">Choose a text file<input id="guide-file" type="file" accept=".txt,.csv,.tsv,.md,text/plain,text/csv,text/tab-separated-values,text/markdown"></label>
+<label class="field">Business information<textarea id="guide-document" maxlength="20000" placeholder="Business name: ...&#10;Services: ...&#10;Service area: ...&#10;Pricing: ..."></textarea></label>
+<div class="scan-row"><button id="guide-import" class="btn secondary" type="button">Use these details</button></div><p class="status" id="guide-document-status" role="status"></p>
+</details>
+</div>
+<div id="guide-success" class="guide-success" hidden role="status">Your answers are ready. Review or change your details below.</div>
+<label class="field">Business name<input id="name" maxlength="100" value="Example Plumbing" autocomplete="off"></label>
+<label class="field">What work do you do?<textarea id="services" maxlength="1000">Plumbing repairs, leaking taps, blocked drains</textarea></label>
+<label class="field">Where do you work?<input id="area" maxlength="100" placeholder="Your town or service area" value="Your local area"></label>
+<details id="country-settings" class="country-settings"><summary><span id="country-summary">UK demo settings</span> · Change country</summary><input id="country" type="hidden" value="GB"><p class="status" id="country-status">We use your website to suggest the country when possible.</p><div class="counts" role="group" aria-label="Demo country"><button type="button" id="choose-gb" class="count" aria-pressed="true">United Kingdom</button><button type="button" id="choose-us" class="count" aria-pressed="false">United States</button></div></details>
+<label class="field">Opening hours (optional)<input id="hours" maxlength="150" placeholder="e.g. Monday to Friday, 8am to 5pm"></label>
+<label class="field">How should your receptionist sound?<select id="tone"><option value="straightforward">Friendly and straightforward</option><option value="warm">Warm and local</option><option value="professional">Professional and precise</option><option value="reassuring">Calm and reassuring</option></select></label>
+<p class="status" id="tone-status">Suggested tone. Change it to suit your business.</p>
+<button class="btn secondary example" type="button" id="example">Reset example</button>
+<p class="note">Example Plumbing is fictional. Website scans read up to five public pages.</p>
+</section>
+
+<section class="card full" aria-labelledby="knowledge-title">
+<h2 id="knowledge-title">What should your receptionist know?</h2><p class="hint" id="knowledge-status">Scan your website for suggested answers, trade language and policies. Add anything important that isn't on the site.</p>
+<div class="knowledge-grid">
+<details class="knowledge-item"><summary>Common questions <span class="knowledge-count" id="count-faqs">Not yet found</span></summary><label class="field">Questions and answers<textarea id="knowledge-faqs" maxlength="4600" placeholder="e.g. Do you repair taps? | We take the details and arrange a callback."></textarea></label><p class="note">One question and answer per line, separated by |.</p><p class="status" id="status-faqs">No website evidence yet.</p><ul class="knowledge-evidence" id="evidence-faqs" hidden></ul></details>
+<details class="knowledge-item"><summary>Words customers use <span class="knowledge-count" id="count-terminology">Not yet found</span></summary><label class="field">Terms, other ways of saying them and what they mean<textarea id="knowledge-terminology" maxlength="4600" placeholder="e.g. Stop tap (stopcock) — valve controlling the water supply."></textarea></label><p class="note"><span id="vocabulary-label">Suggested vocabulary helps your receptionist understand enquiries.</span> It does not establish which services you offer.</p><p class="status" id="status-terminology">No website evidence yet.</p><ul class="knowledge-evidence" id="evidence-terminology" hidden></ul></details>
+<details class="knowledge-item"><summary>Prices and quotes <span class="knowledge-count" id="count-pricing">Not yet found</span></summary><label class="field"><span id="pricing-label">Call-out charges, estimates, VAT and payment policies</span><textarea id="knowledge-pricing" maxlength="2600" placeholder="Add published rates or explain how you quote."></textarea></label><p class="note">No unpublished prices or guaranteed quotes.</p><p class="status" id="status-pricing">No website evidence yet.</p><ul class="knowledge-evidence" id="evidence-pricing" hidden></ul></details>
+<details class="knowledge-item"><summary>Emergencies <span class="knowledge-count" id="count-emergencies">Not yet found</span></summary><label class="field">Availability, urgent calls and escalation arrangements<textarea id="knowledge-emergencies" maxlength="2600" placeholder="Tell us what to do with urgent or out-of-hours calls."></textarea></label><p class="note">Never promise attendance or give safety advice based only on website copy.</p><p class="status" id="status-emergencies">No website evidence yet.</p><ul class="knowledge-evidence" id="evidence-emergencies" hidden></ul></details>
+<details class="knowledge-item"><summary>What to do with calls</summary><label class="field">How should your receptionist handle a call?<textarea id="call-handling" maxlength="2600" placeholder="e.g. Take the caller’s details and send the team a callback request."></textarea></label><p class="note">The sample can show your preferred next step. It does not carry out that action.</p></details>
+</div>
+<p class="note">These are draft suggestions, not verified operational policies. Missing business policies stay blank until you add them.</p>
+</section>
+<section class="card full" aria-labelledby="case-title"><h2 id="case-title">What’s an extra job worth?</h2><p class="hint">You don't need to know how many calls you miss. See what even a couple of extra jobs could mean.</p>
+<label class="field" for="job-value">How much do you normally charge for a job?</label>
+<div class="money"><span id="currency-symbol" aria-hidden="true">£</span><input id="job-value" type="number" min="0" max="1000000" step="1" value="200" inputmode="numeric" aria-describedby="value-note"></div>
+<p id="value-note" class="status">Example for plumbing repairs. Not an actual average. Change it to your usual price.</p>
+<div class="field" id="extra-label">How many extra jobs a month?</div><div class="counts" role="group" aria-labelledby="extra-label"><button type="button" class="count" data-count="1" aria-pressed="true">1</button><button type="button" class="count" data-count="2" aria-pressed="false">2</button><button type="button" class="count" data-count="4" aria-pressed="false">4</button><button type="button" class="count" data-count="8" aria-pressed="false">8</button></div>
+<div class="result" aria-live="polite"><small>Potential extra revenue each month</small><div class="amount" id="monthly">£200</div><p class="annual" id="annual">£2,400 over a year</p></div><p class="note">An illustration of additional jobs you actually win, not a promise. Before job costs, service fees and tax.</p>
+</section>
+<section class="card full"><h2>See your receptionist in action</h2><p class="hint">Here’s how a missed call could become a useful job lead. This is a simulated example, not a live call or booking.</p><div class="scenario-row"><label class="field">Caller language<select id="caller-language"><option id="english-label" value="en">English (UK)</option><option value="es">Español (Spanish)</option></select></label><label class="field">Try a different type of call<select id="scenario"><option id="missed-label" value="missed">New job enquiry</option><option value="pricing">Pricing question</option><option value="faq">Common question</option><option value="terminology">Customer uses trade language</option><option value="emergencies">Urgent or emergency call</option></select></label><button class="btn" id="run" type="button">Show my sample call</button></div>
+<div id="conversation" hidden><div class="scan-row"><button class="btn secondary" id="play-audio" type="button">Listen to sample call</button><button class="btn secondary" id="stop-audio" type="button" disabled>Stop audio</button></div><p class="note" id="spanish-note" hidden>Spanish sample only. Website policies are not translated or confirmed.</p><p class="status" id="audio-status" role="status">Uses a voice on your device when available. No live call.</p><div id="audio-fallback" class="audio-fallback" hidden><p class="small">Generic English receptionist greeting. This is a recording, not a personalised call.</p><audio id="recorded-audio" controls preload="none" src="/sample-receptionist.mp3" aria-label="Recorded example receptionist greeting">Your browser cannot play this recording.</audio></div><div class="chat"><div class="bubble agent"><b>Receptionist</b><span id="greeting"></span></div><div class="bubble caller"><b>Customer</b><span id="request"></span></div><div class="bubble agent"><b>Receptionist</b><span id="question"></span></div><div class="bubble caller"><b>Customer</b><span id="caller-reply">Yes please, I can tell you where I am and when I’m free.</span></div><div class="bubble agent"><b>Receptionist</b><span id="closing">Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.</span></div></div><div class="enquiry"><strong id="capture-label">Example enquiry captured</strong><p id="enquiry-service"></p><p id="enquiry-area"></p><p id="callback-format"></p><p id="enquiry-next">Next step: team to call back.</p><p>No appointment has been booked or action taken.</p></div></div>
+</section>
+<section class="card full" id="setup-section" aria-labelledby="setup-title">
+<h2 id="setup-title">What would you like your receptionist to do?</h2>
+<p class="hint">Choose the services you want. These are your preferences, not active services.</p>
+<div class="setup-grid" role="group" aria-label="Receptionist services">
+<label class="setup-option"><input type="checkbox" id="setup-missed" checked><span><strong>Answer missed calls</strong><small>Pick up when you're working or can't get to the phone.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-after-hours" checked><span><strong>Answer outside opening hours</strong><small>Take enquiries when your business is closed.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-enquiry" checked><span><strong>Capture enquiry details</strong><small>Find out what the caller needs, where they are and how urgent it is.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-questions" checked><span><strong>Answer questions about your business</strong><small>Explain your services and approved prices using the information you provide.</small></span></label>
+</div>
+<h3 class="setup-more">Other things we can set up</h3>
+<div class="setup-grid" role="group" aria-label="Optional services">
+<label class="setup-option"><input type="checkbox" id="setup-calendar"><span><strong>Book appointments</strong><small>Arrange times in your connected calendar, subject to your availability.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-notifications"><span><strong>Send notifications</strong><small>Let your team know when a new enquiry needs attention.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-follow-up"><span><strong>Follow up on unanswered enquiries</strong><small>Remind the team or arrange follow-up once your rules are agreed.</small></span></label>
+</div>
+<div class="scan-row"><button class="btn" id="continue-signup" type="button">Continue to sign up</button></div>
+<p id="setup-error" class="setup-error" role="status"></p>
+</section>
+<section class="card full" id="signup-section" aria-labelledby="signup-title" hidden>
+<h2 id="signup-title">Sign up to TradeRelay</h2>
+<p class="hint">This is a sign-up preview. Use example details if you prefer. No account will be created, and nothing is sent.</p>
+<div class="signup-summary"><strong id="signup-business"></strong><ul id="signup-choices"></ul><button id="edit-setup" class="guide-link" type="button">Change my choices</button></div>
+<form class="signup-form" id="signup-form" novalidate>
+<label class="field">Your name<input type="text" id="signup-name" autocomplete="off" maxlength="100" required></label>
+<label class="field">Your email address<input type="email" id="signup-email" autocomplete="off" maxlength="254" required></label>
+<p class="note">You won't be asked for payment details. We'll agree the price before starting a real service.</p>
+<div class="scan-row"><button class="btn" type="submit" id="signup-submit">Complete demo sign-up</button></div>
+<p class="setup-error" id="signup-error" role="alert"></p>
+</form>
+<div id="signup-complete" class="signup-complete" hidden role="status"><h3>Your demo setup is ready</h3><p>In the live service, we would now help you get your receptionist ready.</p><ol><li>Agree your service and price.</li><li>Connect your phone and any selected services.</li><li>Test your receptionist together before you switch it on.</li></ol><p class="note">No account, subscription, phone connection or payment has been created.</p></div>
+</section>
+</div>
+</main>
+<footer class="footer">TradeRelay · Public demo only. No real calls, bookings, messages or payments.</footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const examples=[
+ [/\b(boiler installation|boiler replacement|new boiler)\b/i,1500,'boiler installation','I’m looking for a quote for a new boiler.','Do you know what kind of boiler you currently have?'],
+ [/\b(plumb\w*|leak\w*|tap\w*|drain\w*|toilet\w*)\b/i,200,'plumbing repairs','I’ve got a leaking tap. Can someone help?','Where is the leak, and is it still happening?'],
+ [/\b(electric\w*|rewir\w*|socket\w*)\b/i,250,'electrical work','I’m having a problem with a socket.','Which area is affected, and is there any immediate danger?'],
+ [/\b(roof\w*|gutter\w*)\b/i,400,'roofing work','I need someone to have a look at my roof.','Can you describe the problem and where it is?'],
+ [/\b(paint\w*|decorat\w*)\b/i,350,'decorating','I’d like a quote for decorating a room.','Which rooms or surfaces need work?'],
+ [/\b(garden\w*|landscap\w*)\b/i,300,'garden work','I’d like some help with my garden.','What work do you need and roughly how big is the area?']
+];
+const generic=[null,300,'a trade job','I’d like to enquire about a job.','Could you tell me what work you need?'];
+const usExamples=[
+ [/\b(water heater\w*|tankless)\b/i,350,'water heater work','My water heater isn’t working. Can someone help?','Is there no hot water, or is there a leak?'],
+ [/\b(plumb\w*|leak\w*|faucet\w*|tap\w*|drain\w*|toilet\w*|sewer\w*)\b/i,250,'plumbing repairs','I have a leaking faucet. Can someone help?','Where is the leak, and is it still happening?'],
+ [/\b(hvac|air conditioning|heating|furnace\w*|heat pump\w*|boiler\w*|ac unit\w*)\b/i,350,'heating and cooling','My heating or cooling system isn’t working.','Which system is affected, and when did the issue start?'],
+ [/\b(electric\w*|rewir\w*|socket\w*|outlet\w*)\b/i,300,'electrical work','I’m having trouble with an electrical outlet.','Which area is affected, and is there any immediate danger?'],
+ [/\b(roof\w*|gutter\w*)\b/i,500,'roofing work','I need someone to take a look at my roof.','Can you describe the problem and where it is?'],
+ [/\b(paint\w*|decorat\w*)\b/i,400,'painting','I’d like an estimate for painting a room.','Which rooms or surfaces need work?'],
+ [/\b(garden\w*|landscap\w*|yard\w*|lawn\w*)\b/i,350,'yard work','I’d like some help with my yard.','What work do you need and how big is the area?']
+];
+const usGeneric=[null,350,'a home service job','I’d like to ask about a job.','Could you tell me what work you need?'];
+const defaultServices={GB:'Plumbing repairs, leaking taps, blocked drains',US:'Plumbing repairs, leaking faucets, clogged drains'};
+const countrySettings={GB:{locale:'en-GB',currency:'GBP',symbol:'£'},US:{locale:'en-US',currency:'USD',symbol:'$'}};
+let country='GB',countryChosen=false;
+const enteredValues={};
+const isUS=()=>country==='US';
+function suggest(text){return (isUS()?usExamples:examples).find(([re])=>re.test(text))||(isUS()?usGeneric:generic);}
+
+function estimate(value,jobs){if(value===null||!Number.isFinite(value)||value<0||value>1000000||![1,2,4,8].includes(jobs))return null;return{monthly:value*jobs,annual:value*jobs*12};}
+const money=n=>new Intl.NumberFormat(countrySettings[country].locale,{style:'currency',currency:countrySettings[country].currency,maximumFractionDigits:0}).format(n);
+let jobs=1,editedValue=false,editedTone=false,scanSequence=0,scanController=null;
+function update(){const input=$('job-value');const value=input.value.trim()===''?null:Number(input.value);const result=estimate(value,jobs);$('monthly').textContent=result?money(result.monthly):'Enter a job value';$('annual').textContent=result?money(result.annual)+' over a year':'';}
+function useSuggestedValue(){const [,value,label]=suggest($('services').value);if(!editedValue){$('job-value').value=String(value);$('value-note').textContent='Illustrative example for '+label+'. Not an actual average. Change it to your usual price.';}update();}
+let speechRun=0,speaking=false,speechTimer=null,activeUtterances=[];
+const audioIds=['greeting','request','question','caller-reply','closing'];
+function stopSpeech(status='Uses a voice on your device when available. No live call.'){
+ speechRun++;clearTimeout(speechTimer);speechTimer=null;activeUtterances=[];
+ try{const recording=$('recorded-audio');recording.pause();recording.currentTime=0;}catch{}
+ $('audio-fallback').hidden=true;
+ if(speaking){speaking=false;try{window.speechSynthesis?.cancel();}catch{}}
+ $('stop-audio').disabled=true;$('play-audio').disabled=false;$('audio-status').textContent=status;
+}
+function clearCall(){stopSpeech();$('conversation').hidden=true;refreshSignup();}
+function localize(){
+ const us=isUS(),settings=countrySettings[country];
+ document.documentElement.lang=settings.locale;
+ $('country').value=country;$('country-summary').textContent=us?'US demo settings':'UK demo settings';$('choose-gb').setAttribute('aria-pressed',String(!us));$('choose-us').setAttribute('aria-pressed',String(us));$('english-label').textContent=us?'English (US)':'English (UK)';$('currency-symbol').textContent=settings.symbol;$('website').placeholder='Enter your website address';
+ $('hours').placeholder=us?'e.g. Monday through Friday, 8 AM to 5 PM':'e.g. Monday to Friday, 8am to 5pm';
+ $('area').placeholder=us?'Your city or service area':'Your town or service area';
+ $('knowledge-faqs').placeholder=us?'e.g. Do you repair faucets? | We take the details and arrange a callback.':'e.g. Do you repair taps? | We take the details and arrange a callback.';
+ $('knowledge-terminology').placeholder=us?'e.g. Water shutoff valve (main shutoff) — valve controlling the water supply.':'e.g. Stop tap (stopcock) — valve controlling the water supply.';
+ $('pricing-label').textContent=us?'Service call fees, estimates, sales tax and payment policies':'Call-out charges, estimates, VAT and payment policies';
+ $('knowledge-emergencies').placeholder=us?'Tell us what to do with urgent or after-hours calls.':'Tell us what to do with urgent or out-of-hours calls.';
+ $('vocabulary-label').textContent=us?'Suggested vocabulary helps your receptionist understand inquiries.':'Suggested vocabulary helps your receptionist understand enquiries.';
+ $('missed-label').textContent=us?'New job inquiry':'New job enquiry';$('capture-label').textContent=us?'Example inquiry captured':'Example enquiry captured';
+
+}
+function selectCountry(next,manual=false,detected=false){
+ if(!Object.hasOwn(countrySettings,next))return;
+ if(manual){countryChosen=true;if(scanController){scanSequence++;scanController.abort();scanController=null;$('scan').disabled=false;$('scan-status').textContent='Country changed. Scan your website again.';}}
+ if(next!==country){
+  if(editedValue)enteredValues[country]=$('job-value').value;
+  if($('services').value===defaultServices[country])$('services').value=defaultServices[next];
+  country=next;editedValue=Object.hasOwn(enteredValues,country);
+  // Remove only unchanged generic suggestions for the previous country.
+  // Keep website evidence and anything the customer edited.
+  const terms=knowledgeLines('terminology'),kept=terms.filter(line=>!suggestedTerms.has(line));
+  if(kept.length!==terms.length){knowledgeInput('terminology').value=kept.join('\n');$('status-terminology').textContent='Country changed. Scan again for local trade suggestions. Website terms and your edits are kept.';updateKnowledgeCount('terminology');}
+  suggestedTerms.clear();
+  if(editedValue){$('job-value').value=enteredValues[country];$('value-note').textContent='Using the job value you entered.';}
+  localize();useSuggestedValue();fitTextareas();clearCall();
+ }
+ $('country-status').textContent=manual?'Using the country you chose.':detected?'Suggested from your website. Change if needed.':'We use your website to suggest the country when possible.';if(manual)$('country-settings').open=false;
+}
+$('country').addEventListener('change',()=>selectCountry($('country').value,true));
+$('choose-gb').addEventListener('click',()=>selectCountry('GB',true));
+$('choose-us').addEventListener('click',()=>selectCountry('US',true));
+
+// Expand textareas after typing, scans, restoring examples and opening hidden sections.
+function fitTextarea(field){
+ if(!field?.style||!field.scrollHeight)return;
+ field.style.height='auto';
+ field.style.height=(field.scrollHeight+field.offsetHeight-field.clientHeight)+'px';
+}
+function fitTextareas(){document.querySelectorAll('textarea').forEach(fitTextarea);}
+document.querySelectorAll('textarea').forEach(field=>field.addEventListener('input',()=>fitTextarea(field)));
+document.querySelectorAll('details.knowledge-item').forEach(item=>item.addEventListener('toggle',fitTextareas));
+window.addEventListener?.('resize',fitTextareas);
+let terminologyExamples=new Map(),suggestedTerms=new Set();
+const knowledgeKeys=['faqs','terminology','pricing','emergencies'];
+const knowledgeInput=k=>$('knowledge-'+k);
+const knowledgeLines=k=>knowledgeInput(k).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+function knowledgeText(k,item){
+ if(k==='faqs')return String(item.question||'')+' | '+String(item.answer||'');
+ if(k==='terminology')return String(item.term||'')+(item.aliases?.length?' ('+item.aliases.join(', ')+')':'')+(item.meaning?' — '+item.meaning:'');
+ return String(item.text||'');
+}
+function updateKnowledgeCount(k){const n=knowledgeLines(k).length;$('count-'+k).textContent=n?n+' '+(n===1?'item':'items'):'Not yet found';}
+function renderKnowledge(data,before){
+ for(const k of knowledgeKeys){
+  const items=Array.isArray(data?.[k])?data[k]:[];
+  const field=knowledgeInput(k),status=$('status-'+k),list=$('evidence-'+k);
+  const preserved=before&&field.value!==before[k];
+  if(!preserved)field.value=items.map(item=>knowledgeText(k,item)).join('\n').slice(0,field.maxLength);
+  if(k==='terminology'){terminologyExamples=new Map(items.filter(item=>item.example&&item.question).map(item=>[knowledgeText(k,item),item]));suggestedTerms=new Set(items.filter(item=>item.kind==='suggested').map(item=>knowledgeText(k,item)));}
+  status.textContent=preserved?'Kept your edits. Links show original website findings.':items.length?'Suggested from your website. Edit if needed.':'Not found on the pages scanned. Add it if you know.';
+  if(k==='terminology'&&!preserved){
+   const count=items.filter(item=>item.kind==='suggested').length;
+   status.textContent=items.length?(count?((items.length-count)+' from your website; '+count+' general trade '+(count===1?'suggestion':'suggestions')+'. Edit anything that isn’t useful.'):'Terms mentioned on your website, with suggested meanings. Edit if needed.'):'No useful trade terms found. Add the words you hear from customers.';
+  }
+  list.replaceChildren();
+  for(const item of items){
+   try{
+    if(!item.source)continue;const url=new URL(item.source);if(!['http:','https:'].includes(url.protocol))continue;
+    const li=document.createElement('li'),link=document.createElement('a');
+    const label=k==='faqs'?String(item.question):k==='terminology'?String(item.term)+(item.evidence?' (“'+item.evidence+'”)':''):String(item.text);
+    li.append(document.createTextNode((label.length>175?label.slice(0,172)+'…':label)+' — '));
+    link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Source';li.append(link);list.append(li);
+   }catch{}
+  }
+  list.hidden=!list.children.length;updateKnowledgeCount(k);fitTextarea(field);
+ }
+}
+for(const k of knowledgeKeys)knowledgeInput(k).addEventListener('input',()=>{$('status-'+k).textContent='Edited by you. Any links show the original website findings.';updateKnowledgeCount(k);clearCall();});
+// A guided setup uses the same fields as an ordinary scan. No second copy of
+// business facts or remote processing is needed. The draft stays in this page.
+const guideQuestions=[
+ {id:'name',question:'What is your business name?',help:'The name callers should hear.',required:true},
+ {id:'services',question:'What work do you do?',help:'Tell us the jobs you usually take on.',required:true},
+ {id:'area',question:'Where do you work?',help:'Your town, city, county or service area. Include the state if helpful.',required:true},
+ {id:'knowledge-emergencies',question:'Do you handle emergencies?',help:'Tell us whether you take urgent calls and when. Leave blank if you’re not sure.'},
+ {id:'knowledge-pricing',question:'How do you charge?',help:'For example, an estimate first, a call-out fee or an hourly rate. You can leave this blank.'},
+ {id:'call-handling',question:'What should we do when someone calls?',help:'For example, take the details, send a message to the team or request a callback.'}
+];
+let guideDraft=null,guideStep=0,guideSkipped=new Set(),guideFileRun=0;
+const guideIds=guideQuestions.map(q=>q.id);
+function isExampleValue(id,value){
+ return id==='name'&&value==='Example Plumbing'||id==='services'&&Object.values(defaultServices).includes(value)||id==='area'&&value==='Your local area';
+}
+function guideCurrentValues(){return Object.fromEntries(guideIds.map(id=>{const v=$(id).value.trim();return [id,isExampleValue(id,v)?'':v];}));}
+function nextGuideMissing(start){
+ for(let i=start;i<guideQuestions.length;i++)if(!guideDraft[guideQuestions[i].id]?.trim()&&!guideSkipped.has(guideQuestions[i].id))return i;
+ return -1;
+}
+function renderGuide(focus=false){
+ const q=guideQuestions[guideStep];
+ $('guide-progress').textContent='Question '+(guideStep+1)+' of '+guideQuestions.length;
+ $('guide-question').textContent=q.question;$('guide-help').textContent=q.help;$('guide-answer').maxLength=$(q.id).maxLength;
+ $('guide-answer').value=guideDraft[q.id]||'';$('guide-error').textContent='';
+ $('guide-back').hidden=guideStep===0;$('guide-skip').hidden=!!q.required;
+ $('guide-next').textContent=nextGuideMissing(guideStep+1)===-1?'Use my answers':'Next';
+ fitTextarea($('guide-answer'));
+ if(focus)$('guide-answer').focus?.({preventScroll:true});
+}
+function startGuide({focus=false,resume=true}={}){
+ if(scanController){scanSequence++;scanController.abort();scanController=null;$('scan').disabled=false;$('scan-status').textContent='Continue with a few questions below.';}
+ if(!guideDraft||!resume){guideDraft=guideCurrentValues();guideSkipped.clear();const first=nextGuideMissing(0);guideStep=first<0?0:first;}
+ $('guide-panel').hidden=false;$('guide-success').hidden=true;$('guide-start').textContent='Set up with questions';
+ renderGuide(focus);
+}
+function saveGuideAnswer(){const q=guideQuestions[guideStep];guideDraft[q.id]=$('guide-answer').value.trim().slice(0,$(q.id).maxLength);}
+function inferGuideCountry(area){
+ // Infer only from a reasonably specific US state or explicit country.
+ if(/\b(?:united states|usa|u\.s\.a\.|texas|california|new york|new jersey|florida|illinois|arizona|pennsylvania|massachusetts|colorado|ohio|oregon|michigan|north carolina|south carolina|nevada|tennessee|virginia|indiana|wisconsin|minnesota|louisiana|maryland|oklahoma|hawaii|alaska)\b/i.test(area)||/,[ ]*(?:TX|CA|NY|NJ|FL|IL|AZ|PA|MA|CO|WA|OH|OR|MI|NC|SC|NV|TN|VA|IN|WI|MN|LA|MD|OK|HI|AK)\b/.test(area))return 'US';
+ if(/\b(?:united kingdom|great britain|england|scotland|wales|northern ireland|UK)\b/i.test(area))return 'GB';
+ return null;
+}
+function finishGuide(){
+ for(const q of guideQuestions)if(q.required&&!guideDraft[q.id]?.trim()){
+  guideStep=guideQuestions.indexOf(q);renderGuide(true);$('guide-error').textContent='Please answer this question to personalise your demo.';return;
+ }
+ const fromArea=inferGuideCountry(guideDraft.area||'');
+ if(!countryChosen&&fromArea){selectCountry(fromArea,false,true);$('country-status').textContent='Suggested from the service area you entered. Change if needed.';}
+ for(const id of guideIds){
+  const value=guideDraft[id]||'',field=$(id),changed=field.value!==value;
+  field.value=value;
+  if(id.startsWith('knowledge-')&&changed){
+   const key=id.slice(10);$('status-'+key).textContent=value?'Provided by you. Review before using in a real call.':'Not supplied. The sample will ask the team to confirm.';
+   $('evidence-'+key).replaceChildren();$('evidence-'+key).hidden=true;updateKnowledgeCount(key);
+  }
+ }
+ $('knowledge-status').textContent='Review the details provided by you, and add anything your receptionist should know.';
+ $('guide-panel').hidden=true;$('guide-success').hidden=false;$('guide-start').textContent='Edit with questions';guideDraft=null;guideSkipped.clear();guideFileRun++;$('guide-document').value='';$('guide-file').value='';$('guide-document-status').textContent='';
+ useSuggestedValue();fitTextareas();clearCall();
+}
+function advanceGuide(skip=false){
+ if(!guideDraft)return;
+ const q=guideQuestions[guideStep];
+ if(skip&&q.required)return;
+ if(skip){guideDraft[q.id]='';guideSkipped.add(q.id);}else{
+  saveGuideAnswer();if(q.required&&!guideDraft[q.id]){$('guide-error').textContent='Please answer this question.';$('guide-answer').focus?.();return;}
+  if(!guideDraft[q.id])guideSkipped.add(q.id);else guideSkipped.delete(q.id);
+ }
+ const next=nextGuideMissing(guideStep+1);
+ if(next<0)finishGuide();else{guideStep=next;renderGuide(true);}
+}
+$('guide-start').addEventListener('click',()=>{startGuide({focus:true});$('guide-panel').scrollIntoView?.({block:'nearest'});});
+$('guide-next').addEventListener('click',()=>advanceGuide());
+$('guide-skip').addEventListener('click',()=>advanceGuide(true));
+$('guide-back').addEventListener('click',()=>{if(guideDraft&&guideStep>0){saveGuideAnswer();guideStep--;renderGuide(true);}});
+$('guide-close').addEventListener('click',()=>{if(guideDraft)saveGuideAnswer();$('guide-panel').hidden=true;$('guide-start').textContent='Continue setup';});
+$('guide-answer').addEventListener('input',()=>{$('guide-error').textContent='';});
+$('call-handling').addEventListener('input',clearCall);
+function parseLabelledDetails(content){
+ // Only explicit labels are accepted; unlabeled text is not used to infer facts.
+ const aliases={
+  'business name':'name','company name':'name','trading name':'name','services':'services','our services':'services','work':'services','what we do':'services',
+  'service area':'area','service areas':'area','areas covered':'area','areas we cover':'area','coverage':'area','location':'area',
+  'pricing':'knowledge-pricing','prices':'knowledge-pricing','rates':'knowledge-pricing','pricing policy':'knowledge-pricing','charges':'knowledge-pricing',
+  'emergencies':'knowledge-emergencies','emergency policy':'knowledge-emergencies','emergency service':'knowledge-emergencies','after hours':'knowledge-emergencies','out of hours':'knowledge-emergencies',
+  'call handling':'call-handling','call instructions':'call-handling','what to do with calls':'call-handling'
+ };
+ const result=Object.create(null);
+ for(const line of content.split(/\r?\n/).slice(0,500)){
+  const m=line.trim().match(/^["']?([a-z ]{2,35})["']?\s*[:,\t]\s*(.+)$/i);
+  if(!m)continue;
+  const label=m[1].trim().toLowerCase();if(!Object.hasOwn(aliases,label))continue;const key=aliases[label];
+  const val=m[2].trim().replace(/^"|"$/g,'');
+  if(!val)continue;
+  result[key]=(result[key]?result[key]+'\n'+val:val).slice(0,$(key).maxLength);
+ }
+ return result;
+}
+$('guide-import').addEventListener('click',()=>{
+ if(!guideDraft)return;
+ saveGuideAnswer();
+ const parsed=parseLabelledDetails($('guide-document').value.slice(0,20000));
+ let count=0;for(const [id,value] of Object.entries(parsed))if(!guideDraft[id]?.trim()){guideDraft[id]=value;guideSkipped.delete(id);count++;}
+ $('guide-document-status').textContent=count?'Found '+count+' clearly labelled '+(count===1?'detail':'details')+'. Review the answers.':'No new labelled details found. Copy the relevant text into the answers, or use labels such as Services or Pricing.';
+ if(count){const first=nextGuideMissing(0);guideStep=first<0?0:first;renderGuide();}
+});
+$('guide-file').addEventListener('change',async()=>{
+ const seq=++guideFileRun,file=$('guide-file').files?.[0];
+ if(!file)return;
+ if(!/\.(txt|csv|tsv|md)$/i.test(file.name)||file.size>200000){$('guide-document-status').textContent='Choose a text or CSV file up to 200 KB. For a PDF or Word document, paste the text below.';return;}
+ try{
+  const loaded=(await file.text()).slice(0,20000);if(seq!==guideFileRun)return;
+  $('guide-document').value=loaded;fitTextarea($('guide-document'));$('guide-document-status').textContent='Text loaded on your device. Select Use these details to fill the questions.';
+ }catch{if(seq===guideFileRun)$('guide-document-status').textContent='We couldn’t read that file. Paste the business information instead.';}
+});
+function resetGuide(){guideDraft=null;guideSkipped.clear();guideFileRun++;$('guide-panel').hidden=true;$('guide-success').hidden=true;$('guide-start').textContent='Set up without a website';$('guide-document').value='';$('guide-file').value='';$('guide-document-status').textContent='';}
+function firstFaq(){
+ const raw=knowledgeLines('faqs').find(line=>line.includes(' | '));
+ if(!raw)return null;
+ const at=raw.indexOf(' | '),question=raw.slice(0,at).trim(),answer=raw.slice(at+3).trim();
+ return question&&answer?{question,answer}:null;
+}
+function sampleScenario(mode,services){
+ const [, ,label,request,question]=suggest(services);
+ const callback=isUS()?' Can I get your ZIP code and the best number for our team to call you back?':' Can I take your postcode and a number for the team to call you back?';
+ if(mode==='pricing'){
+  const policy=knowledgeLines('pricing')[0];
+  return {label:isUS()?'Pricing inquiry':'Pricing enquiry',request:'How much will the job cost?',question:(policy?'The draft pricing information says: '+policy+' I’ll ask the team to confirm how that applies to your job.':(isUS()?'I don’t have a confirmed price for that job. I’ll ask the team to prepare an estimate.':'I don’t have a confirmed price for that job. I’ll ask the team to prepare a quote.'))+callback};
+ }
+ if(mode==='faq'){
+  const faq=firstFaq();
+  return {label:'Common question',request:faq?.question||'Can you help with my job?',question:(faq?'The draft answer is: '+faq.answer+' I’ll ask the team to confirm anything specific to your job.':'I’ll take the details and ask the team to confirm.')+callback};
+ }
+ if(mode==='terminology'){
+  const match=knowledgeLines('terminology').map(line=>terminologyExamples.get(line)).find(Boolean);
+  if(match)return {label:match.term,request:match.example,question:match.question+callback};
+  const custom=knowledgeLines('terminology')[0]?.split(/\s+—\s+|\s+\(|\s+\|\s+/)[0].trim();
+  return {label:custom||label,request:custom?'I’m calling about a problem with '+custom+'.':request,question:(custom?'Could you tell me what’s happening and where the problem is?':question)+callback};
+ }
+ if(mode==='emergencies'){
+  const policy=knowledgeLines('emergencies')[0];
+  return {label:isUS()?'Urgent inquiry':'Urgent enquiry',request:isUS()?'I have an urgent problem. Can someone come out now?':'I’ve got an urgent problem. Can someone come out now?',question:(policy?'I’ve noted the draft emergency arrangements for the team. ':'I don’t have confirmed emergency availability. ')+'I’ll mark this as urgent, but I can’t promise attendance or an arrival time. If there is immediate danger, contact the appropriate emergency service.'+callback,policy};
+ }
+ return {label,request,question:question+callback};
+}
+$('scenario').addEventListener('change',clearCall);
+$('caller-language').addEventListener('change',clearCall);
+const voiceStyles={
+ straightforward:{greeting:n=>'Hi, thanks for calling '+n+'. How can I help?',close:'Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.'},
+ warm:{greeting:n=>isUS()?'Hi! Thanks for calling '+n+'. How can we help today?':'Hello! Thanks for giving '+n+' a ring. What can we help you with today?',get close(){return isUS()?'Thanks for that. I’ll send your details to the team so they can get back to you. I can’t promise a time yet.':'Lovely, thanks for that. I’ll get your details over to the team and they’ll be in touch. I can’t promise a time just yet.'}},
+ professional:{greeting:n=>'Hello, you’ve reached '+n+'. How can I help you today?',close:'Thank you. I’ll record the details and request a callback from the team. An appointment time has not been confirmed.'},
+ reassuring:{greeting:n=>isUS()?'Hi, you’ve reached '+n+'. I’m here to help. Tell me what happened.':'Hello, you’re through to '+n+'. I’m here to help. Tell me what’s happened.',close:'Thanks for explaining. I’ll make sure the team has the details so they can call you back. I can’t confirm when they’ll be available yet.'}
+};
+$('tone').addEventListener('change',()=>{editedTone=true;$('tone-status').textContent='Using the tone you chose.';clearCall();});
+function isWebsiteInput(value){
+ const input=String(value||'').trim();
+ if(!input||/\s/.test(input))return false;
+ try{
+  const u=new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(input)?input:'https://'+input);
+  return ['http:','https:'].includes(u.protocol)&&u.hostname.includes('.')&&!u.hostname.endsWith('.');
+ }catch{return false;}
+}
+$('website').addEventListener('input',()=>{
+ scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;
+ $('scan-status').textContent='';
+});
+function friendlyScanError(error){
+ if(error?.name==='AbortError'||/time(?:d)? out|too long/i.test(error?.message||''))return 'The website took too long to respond. Try again or enter your details below.';
+ if(error?.status===429)return 'Too many scans just now. Try again in a few minutes.';
+ if(/excludes this page/i.test(error?.message||''))return 'This website’s access rules exclude that page. You can enter your details below.';
+ if(/refused our access check|does not allow automated|could not be read \(HTTP (401|403)\)/i.test(error?.message||''))return 'This website blocks automated scanning. You can enter your details below.';
+ if(/access rules could not be checked|asked us to slow down/i.test(error?.message||''))return 'We couldn’t check that website just now. Try again later or enter your details below.';
+ if(/website address|public (?:business |website |internet)|valid website|login|custom port/i.test(error?.message||''))return 'Check the website address and try again, or enter your business details below.';
+ return 'We couldn’t read that website. Try another address or enter your details below.';
+}
+$('scan').addEventListener('click',()=>{
+ const input=$('website').value.trim();
+ if(!isWebsiteInput(input)){$('scan-status').textContent='Enter your website address.';if(!input)startGuide({resume:true});return;}
+ return scanWebsite(input);
+});
+async function scanWebsite(input){
+ const seq=++scanSequence;scanController?.abort();const controller=new AbortController();scanController=controller;
+ const timeout=setTimeout(()=>controller.abort(),19000);let needGuide=false;
+ $('scan').disabled=true;$('scan-status').textContent='Reading your website…';$('sources').hidden=true;$('guide-panel').hidden=true;$('guide-success').hidden=true;
+ const mapping={name:'name',services:'services',coverage:'area',hours:'hours'};
+ const before=Object.fromEntries(Object.values(mapping).map(id=>[id,$(id).value]));
+ const beforeKnowledge=Object.fromEntries(knowledgeKeys.map(k=>[k,knowledgeInput(k).value]));
+ try {
+  const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:input,...(countryChosen?{country}:{})}),signal:controller.signal});
+  const data=await r.json();if(!r.ok){const err=Error(data.error||'We couldn’t read this website.');err.status=r.status;throw err;}
+  if(seq!==scanSequence)return;
+  if(!countryChosen&&!data.country?.code)$('country-status').textContent='We could not identify the country. Change the demo country if needed.';
+  if(!countryChosen&&data.country?.code){const untouched=$('services').value===before.services,termsUntouched=knowledgeInput('terminology').value===beforeKnowledge.terminology;selectCountry(data.country.code,false,true);if(untouched)before.services=$('services').value;if(termsUntouched)beforeKnowledge.terminology=knowledgeInput('terminology').value;}
+  for(const [key,id] of Object.entries(mapping)){if($(id).value===before[id]){const found=String(data.fields?.[key]?.value||'').slice(0,$(id).maxLength);if(found||!before[id]||isExampleValue(id,before[id]))$(id).value=found;}}
+  if(!editedTone&&data.tone&&Object.hasOwn(voiceStyles,data.tone.style)){$('tone').value=data.tone.style;$('tone-status').textContent=data.tone.signals?.length?'Suggested from the site’s wording ('+data.tone.signals.join(', ')+'). Edit if needed.':'Suggested tone. The site did not provide enough clues to infer a distinct voice.';}
+  renderKnowledge(data.knowledge,beforeKnowledge);$('knowledge-status').textContent='Draft suggestions from '+new URL(data.url).hostname+'. Edit or add anything the site did not establish.';
+  $('scan-status').textContent='Read '+(data.pages?.length||0)+' public page(s). Edit anything that isn’t right.'+(data.warnings?.length?' Some related pages could not be read.':'');
+  needGuide=['name','services','area'].some(id=>!$(id).value.trim()||isExampleValue(id,$(id).value));if(needGuide)$('scan-status').textContent+=' Let’s fill in the missing details below.';
+  const links=document.createElement('div');for(const p of data.pages||[]){try{const u=new URL(p.url);if(!['https:','http:'].includes(u.protocol))continue;const a=document.createElement('a');a.href=u.href;a.textContent=u.href;a.target='_blank';a.rel='noopener noreferrer';const row=document.createElement('div');row.append(a);links.append(row);}catch{}}
+  $('sources').replaceChildren(document.createTextNode('Pages read'),links);$('sources').hidden=false;useSuggestedValue();fitTextareas();clearCall();
+ }catch(e){if(seq===scanSequence){$('scan-status').textContent=friendlyScanError(e);needGuide=true;}}
+ finally{clearTimeout(timeout);if(seq===scanSequence){$('scan').disabled=false;scanController=null;if(needGuide)startGuide({resume:false});else resetGuide();}}
+}
+$('website').addEventListener('keydown',e=>{if(e.key==='Enter'){$('scan').click();}});
+
+$('services').addEventListener('input',()=>{useSuggestedValue();clearCall();});
+$('name').addEventListener('input',clearCall);$('area').addEventListener('input',clearCall);
+$('job-value').addEventListener('input',()=>{editedValue=true;$('value-note').textContent='Using the job value you entered.';update();});
+document.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>{jobs=Number(b.dataset.count);document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
+$('example').addEventListener('click',()=>{resetSignup();resetGuide();$('call-handling').value='';if(window.location?.hash?.startsWith('#demo=')&&window.history?.replaceState){window.history.replaceState(null,'',window.location.pathname+window.location.search);}scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;$('website').value='';$('hours').value='';$('sources').hidden=true;$('scan-status').textContent='';$('name').value='Example Plumbing';$('services').value=defaultServices[country];$('area').value='Your local area';delete enteredValues[country];editedValue=false;editedTone=false;$('tone').value='straightforward';$('tone-status').textContent='Suggested tone. Change it to suit your business.';terminologyExamples.clear();suggestedTerms.clear();for(const k of knowledgeKeys){knowledgeInput(k).value='';$('status-'+k).textContent='No website evidence yet.';$('evidence-'+k).replaceChildren();$('evidence-'+k).hidden=true;updateKnowledgeCount(k);}$('knowledge-status').textContent='Scan your website for suggested answers, trade language and policies. Add anything important that isn’t on the site.';$('scenario').value='missed';$('caller-language').value='en';jobs=1;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.count==='1')));useSuggestedValue();fitTextareas();clearCall();});
+// Spanish preview is a scripted conversation, not a translation of unverified site policy.
+const spanishScenarios={
+ pricing:{label:'Pricing inquiry',request:'¿Cuánto me costaría el trabajo?',question:'No tengo un precio confirmado. Le pediré al equipo que prepare un presupuesto.'},
+ faq:{label:'Common question',request:'¿Pueden ayudarme con un trabajo en mi casa?',question:'Tomaré los datos y le pediré al equipo que confirme si puede ayudarle.'},
+ terminology:{label:'Trade language inquiry',request:'Tengo una avería y no sé cómo se llama la pieza. ¿Me pueden ayudar?',question:'¿Puede describirme qué ocurre y dónde está el problema?'},
+ emergencies:{label:'Urgent inquiry',request:'Tengo un problema urgente. ¿Puede venir alguien ahora?',question:'Marcaré la solicitud como urgente, pero no puedo prometer una visita ni una hora de llegada. Si hay peligro inmediato, contacte con los servicios de emergencia.'}
+};
+function spanishScenario(mode,services){
+ const [, ,label]=suggest(services);
+ const tradeSamples={
+ 'plumbing repairs':['Tengo una fuga de agua en la cocina. ¿Me pueden ayudar?','¿Dónde está la fuga y sigue saliendo agua?'],
+ 'water heater work':['El calentador de agua no funciona.','¿No sale agua caliente o hay una fuga?'],
+ 'heating and cooling':['El aire acondicionado o la calefacción no funciona.','¿Qué sistema falla y cuándo empezó el problema?'],
+ 'electrical work':['Tengo un problema con un enchufe.','¿Qué zona está afectada? ¿Hay peligro inmediato?'],
+ 'roofing work':['Tengo un problema con el techo.','¿Puede describirme el problema y dónde está?'],
+ 'painting':['Quisiera un presupuesto para pintar una habitación.','¿Qué habitaciones o superficies hay que pintar?'],
+ 'yard work':['Necesito ayuda con el jardín.','¿Qué trabajo necesita y de qué tamaño es la zona?']
+ };
+ const [request,question]=tradeSamples[label]||['Necesito ayuda con un trabajo en casa.','¿Puede contarme qué trabajo necesita?'];
+ const scenario=mode==='terminology'&&label==='plumbing repairs'?{label:'Trade language inquiry',request:'Se me tapó el desagüe de la cocina.',question:'¿El agua no baja por ese desagüe o por varios?'}:spanishScenarios[mode]||{label,request,question};
+ return {...scenario,question:scenario.question+' ¿Me puede dar su código postal y un número de teléfono para que el equipo le devuelva la llamada?'};
+}
+function selectedLanguage(){return $('caller-language').value==='es'?'es':countrySettings[country].locale;}
+function chooseDeviceVoices(language){
+ let voices=[];try{voices=window.speechSynthesis?.getVoices()||[];}catch{}
+ // Do not send business or customer details to a remote speech service.
+ const local=voices.filter(v=>v.localService===true);
+ const normalize=s=>String(s||'').toLowerCase().replace(/_/g,'-');
+ if(language==='es'){
+  const spanish=local.filter(v=>/^es(?:-|$)/.test(normalize(v.lang)));
+  const preferred=spanish.filter(v=>['es-us','es-mx','es-419'].includes(normalize(v.lang)));
+  return preferred.length?preferred:spanish;
+ }
+ const exact=local.filter(v=>normalize(v.lang)===normalize(language));
+ return exact.length?exact:local.filter(v=>/^en(?:-|$)/.test(normalize(v.lang)));
+}
+function recordedFallback(message,playNow=false){
+ stopSpeech(message);$('audio-fallback').hidden=false;
+ const run=speechRun,recording=$('recorded-audio');
+ if(playNow){
+  try{const started=recording.play();started?.catch(()=>{if(run===speechRun)$('audio-status').textContent=message+' Tap play on the recording.';});}catch{if(run===speechRun)$('audio-status').textContent=message+' Tap play on the recording.';}
+ }
+
+}
+$('play-audio').addEventListener('click',()=>{
+ if($('conversation').hidden)return;
+ stopSpeech();
+ const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance,voices=chooseDeviceVoices(selectedLanguage());
+ if(!synth||!Utterance||!voices.length){recordedFallback('No matching device voice is available. You can listen to this recorded example instead.',selectedLanguage()!=='es');return;}
+ const run=++speechRun;let remaining=audioIds.length;speaking=true;$('stop-audio').disabled=false;$('play-audio').disabled=true;
+ const fallbackAccent=selectedLanguage()!=='es'&&String(voices[0].lang).toLowerCase().replace(/_/g,'-')!==selectedLanguage().toLowerCase();
+ $('audio-status').textContent=fallbackAccent?'Playing with a different English accent available on your device.':'Playing the sample using your device voice.';
+ speechTimer=setTimeout(()=>{if(run===speechRun)recordedFallback('The device voice did not start. Tap play on the recorded example.');},5000);
+ speechTimer?.unref?.();
+ try{
+  for(let i=0;i<audioIds.length;i++){
+   const utterance=new Utterance($(audioIds[i]).textContent);
+   utterance.voice=voices[i%2&&voices.length>1?1:0];utterance.lang=utterance.voice.lang;utterance.rate=0.95;
+   utterance.onstart=()=>{if(run===speechRun){clearTimeout(speechTimer);speechTimer=null;}};
+   utterance.onend=()=>{if(run===speechRun){clearTimeout(speechTimer);speechTimer=null;if(--remaining===0){speaking=false;stopSpeech('Sample complete.');}}};
+   utterance.onerror=()=>{if(run===speechRun)recordedFallback('Device audio could not play. Tap play on the recorded example.');};
+   activeUtterances.push(utterance);synth.speak(utterance);
+   if(run!==speechRun)break;
+  }
+ }catch{if(run===speechRun)recordedFallback('Device audio could not play. Tap play on the recorded example.');}
+});
+$('recorded-audio').addEventListener('play',()=>{if(!$('audio-fallback').hidden)$('stop-audio').disabled=false;});
+for(const event of ['pause','ended'])$('recorded-audio').addEventListener(event,()=>{if(!speaking)$('stop-audio').disabled=true;});
+$('recorded-audio').addEventListener('error',()=>{if(!$('audio-fallback').hidden)$('audio-status').textContent='The recording could not play. Try opening the demo in Safari or another browser.';});
+$('stop-audio').addEventListener('click',()=>stopSpeech('Audio stopped.'));
+$('run').addEventListener('click',()=>{
+ stopSpeech();
+ const name=$('name').value.trim()||'your business',area=$('area').value.trim()||'Location to be checked';
+ const spanish=selectedLanguage()==='es',scenario=spanish?spanishScenario($('scenario').value,$('services').value):sampleScenario($('scenario').value,$('services').value);
+ const tone=voiceStyles[$('tone').value]||voiceStyles.straightforward;
+ $('greeting').textContent=spanish?'Hola, gracias por llamar a '+name+'. ¿En qué le puedo ayudar?':tone.greeting(name);
+ $('closing').textContent=spanish?'Gracias. Pasaré sus datos al equipo para que le devuelva la llamada. No puedo confirmar una hora todavía.':tone.close;
+ $('request').textContent=scenario.request;$('question').textContent=scenario.question;
+ $('caller-reply').textContent=spanish?'Sí, claro. Le puedo indicar dónde estoy y cuándo estoy disponible.':'Yes please, I can tell you where I am and when I’m free.';
+ audioIds.forEach(id=>$(id).setAttribute('lang',spanish?'es':countrySettings[country].locale));
+ $('enquiry-service').textContent=(isUS()?'Example inquiry: ':'Example enquiry: ')+scenario.label+(scenario.policy?' · Draft emergency policy: '+scenario.policy:'');
+ $('enquiry-area').textContent='Service area to check: '+area;
+ $('enquiry-next').textContent=$('call-handling').value.trim()?'Your draft instructions: '+$('call-handling').value.trim():'Next step: team to call back.';
+ $('callback-format').textContent=isUS()?'Callback number to collect: +1 (area code) and seven-digit local number.':'Callback number to collect: UK number, with +44 for international format.';
+ $('spanish-note').hidden=!spanish;
+ $('conversation').hidden=false;
+});
+// Keep choices separate from the receptionist's sample conversation. This is a
+// local sign-up preview only. No contact details, account or payment are sent.
+const setupChoices=[
+ ['setup-missed','Answer missed calls',true],
+ ['setup-after-hours','Answer outside opening hours',true],
+ ['setup-enquiry','Capture enquiry details',true],
+ ['setup-questions','Answer questions about your business',true],
+ ['setup-calendar','Book appointments',false],
+ ['setup-notifications','Send notifications',false],
+ ['setup-follow-up','Follow up on unanswered enquiries',false]
+];
+let completedSetup=null;
+function selectedSetup(){return setupChoices.filter(([id])=>$(id).checked);}
+function setupSignature(){
+ return JSON.stringify([selectedSetup().map(([id])=>id),country,...['name','services','area','hours','tone','call-handling','knowledge-faqs','knowledge-terminology','knowledge-pricing','knowledge-emergencies'].map(id=>$(id).value)]);
+}
+function refreshSignup(){
+ if($('signup-section').hidden)return;
+ const selected=selectedSetup();
+ $('signup-business').textContent=$('name').value.trim()||'Your business';
+ const choices=selected.map(([,label])=>{const item=document.createElement('li');item.textContent=label;return item;});
+ if(!choices.length){const item=document.createElement('li');item.textContent='No services selected';choices.push(item);}
+ $('signup-choices').replaceChildren(...choices);
+ if(completedSetup&&completedSetup!==setupSignature()){
+  completedSetup=null;$('signup-complete').hidden=true;$('signup-form').hidden=false;
+ }
+}
+function resetSignup(){
+ completedSetup=null;for(const [id,,recommended] of setupChoices)$(id).checked=recommended;
+ $('signup-name').value='';$('signup-email').value='';$('signup-section').hidden=true;$('signup-complete').hidden=true;$('signup-form').hidden=false;
+ $('setup-error').textContent='';$('signup-error').textContent='';$('signup-choices').replaceChildren();
+}
+function setupError(){
+ if(!selectedSetup().length){$('setup-error').textContent='Choose at least one service to continue.';return true;}
+ $('setup-error').textContent='';return false;
+}
+for(const [id] of setupChoices)$(id).addEventListener('change',()=>{$('setup-error').textContent='';$('signup-error').textContent='';refreshSignup();});
+$('hours').addEventListener('input',refreshSignup);
+$('continue-signup').addEventListener('click',()=>{
+ if(setupError())return;
+ stopSpeech();$('signup-section').hidden=false;refreshSignup();
+ $('signup-section').scrollIntoView?.({block:'start',behavior:'smooth'});
+ $('signup-name').focus?.({preventScroll:true});
+});
+$('edit-setup').addEventListener('click',()=>{
+ $('setup-section').scrollIntoView?.({block:'start',behavior:'smooth'});
+ $('setup-missed').focus?.({preventScroll:true});
+});
+for(const id of ['signup-name','signup-email'])$(id).addEventListener('input',()=>{$('signup-error').textContent='';});
+$('signup-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ const fail=(message,id)=>{$('signup-error').textContent=message;$(id)?.focus?.();};
+ if(!selectedSetup().length){fail('Choose at least one service above.','setup-missed');return;}
+ if(!$('name').value.trim()){fail('Enter your business name above.','name');return;}
+ if(!$('signup-name').value.trim()){fail('Enter your name.','signup-name');return;}
+ const email=$('signup-email').value.trim();
+ if(email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||email.split('@').length!==2){fail('Enter a valid email address.','signup-email');return;}
+ $('signup-name').value='';$('signup-email').value='';$('signup-error').textContent='';
+ completedSetup=setupSignature();$('signup-form').hidden=true;$('signup-complete').hidden=false;
+ $('signup-complete').scrollIntoView?.({block:'nearest',behavior:'smooth'});
+});
+// End of the local sign-up preview.
+// A prepared example is an explicitly supplied, editable snapshot, not a scan.
+// The fragment is local to the browser; loading it never initiates a request.
+function loadPreparedExample(){
+ const fragment=window.location?.hash||'';
+ if(!fragment.startsWith('#demo=')||fragment.length>9000)return;
+ try{
+  const data=JSON.parse(decodeURIComponent(fragment.slice(6)));
+  if(!data||Array.isArray(data)||!Object.hasOwn(countrySettings,data.country))return;
+  if(!['name','services','area','website'].every(key=>typeof data[key]==='string'&&data[key].trim()))return;
+  if(data.website.length>2000)return;
+  const source=new URL(data.website);
+  if(!['https:','http:'].includes(source.protocol)||!source.hostname.includes('.')||source.username||source.password||source.port)return;
+  source.search='';source.hash='';
+  selectCountry(data.country,true);
+  for(const id of ['name','services','area','hours'])if(typeof data[id]==='string')$(id).value=data[id].slice(0,$(id).maxLength);
+  $('website').value=source.href;
+  $('scan-status').textContent='Prepared example from supplied website details, not an automated scan. Check and edit anything before using it.';
+  $('country-status').textContent='Country supplied with this prepared example. Change if needed.';
+  for(const key of knowledgeKeys)if(typeof data[key]==='string'){
+   const field=knowledgeInput(key);field.value=data[key].slice(0,field.maxLength);updateKnowledgeCount(key);
+   $('status-'+key).textContent='Prepared example. Check against the website before use.';
+  }
+  $('knowledge-status').textContent='Prepared example details, not verified by an automated scan. Edit or add anything important.';
+  useSuggestedValue();fitTextareas();clearCall();
+ }catch{}
+}
+localize();useSuggestedValue();fitTextareas();loadPreparedExample();
+// Ask the browser to initialise its voice list before the first playback tap.
+try{window.speechSynthesis?.getVoices();}catch{}
+</script>
+</body></html>
