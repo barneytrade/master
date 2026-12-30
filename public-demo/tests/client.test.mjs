@@ -13,9 +13,10 @@ function mockClient(response,voices=[],hash=''){
  const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
  assert.equal(ids.length,new Set(ids).size);
  const fields=Object.fromEntries(ids.map(id=>[id,element()]));
- for(const id of ['guide-panel','guide-success','audio-fallback'])if(fields[id])fields[id].hidden=true;
+ for(const id of ['guide-panel','guide-success','audio-fallback','signup-section','signup-complete'])if(fields[id])fields[id].hidden=true;
  Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs, leaking taps, blocked drains'});
  if(fields.country)fields.country.value='GB';fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
+ for(const match of html.matchAll(/<input[^>]*id="(setup-[^"]+)"[^>]*>/g))fields[match[1]].checked=/\bchecked\b/.test(match[0]);
  const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
  const textareas=[...html.matchAll(/<textarea[^>]*id="([^"]+)"/g)].map(m=>fields[m[1]]);const details=Array.from({length:4},()=>element());
  const document={documentElement:{lang:'en-GB'},getElementById:id=>fields[id],querySelectorAll:selector=>selector==='textarea'?textareas:selector==='details.knowledge-item'?details:buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
@@ -27,7 +28,9 @@ function mockClient(response,voices=[],hash=''){
  vm.runInContext(script,context);
  const set=(id,value)=>{fields[id].value=value;fields[id].handlers.input?.();fields[id].handlers.change?.();};
  const click=id=>fields[id].handlers.click();
- return {fields,buttons,details,set,click,requests,openings,utterances,get cancellations(){return cancellations;},get recordedPlays(){return recordedPlays;},get recordedPauses(){return recordedPauses;}};
+ const check=(id,checked)=>{fields[id].checked=checked;fields[id].handlers.change?.();};
+ const submit=id=>{let prevented=false;fields[id].handlers.submit({preventDefault(){prevented=true;}});return prevented;};
+ return {fields,buttons,details,set,click,check,submit,requests,openings,utterances,get cancellations(){return cancellations;},get recordedPlays(){return recordedPlays;},get recordedPauses(){return recordedPauses;}};
 }
 test('scan loads editable knowledge and links, sample scenarios use data, reset clears findings',async()=>{
  const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Combi boiler servicing'},coverage:{value:'London'},hours:{value:''}},tone:{style:'warm',signals:['friendly','local']},pages:[{url:'https://foo.com/'}],knowledge:{
@@ -245,4 +248,39 @@ test('website address placeholder has no country-specific domain',()=>{
  const c=mockClient({});assert.match(html,/id="website"[^>]*placeholder="Enter your website address"/);
  c.set('country','US');assert.equal(c.fields.website.placeholder,'Enter your website address');c.set('country','GB');assert.equal(c.fields.website.placeholder,'Enter your website address');
  c.set('website','');c.click('scan');assert.doesNotMatch(c.fields['scan-status'].textContent,/co\.uk|\.com/);
+});
+
+test('service choices carry into sign-up and optional services remain opt-in',()=>{
+ const c=mockClient({});
+ assert(c.fields['setup-missed']?.checked,'Expected a recommended missed-call option');
+ assert.equal(c.fields['setup-calendar'].checked,false);assert.equal(c.fields['signup-section'].hidden,true);
+ c.set('name','Test Heating');c.check('setup-calendar',true);c.check('setup-after-hours',false);c.click('continue-signup');
+ assert.equal(c.fields['signup-section'].hidden,false);assert.equal(c.fields['signup-business'].textContent,'Test Heating');
+ const selected=c.fields['signup-choices'].children.map(x=>x.textContent);
+ assert(selected.includes('Answer missed calls'));assert(selected.includes('Book appointments'));assert(!selected.includes('Answer outside opening hours'));assert(!selected.includes('Send notifications'));
+ assert.equal(c.requests.length,0);
+});
+test('selecting no services prevents continuing to sign-up',()=>{
+ const c=mockClient({});
+ assert(c.fields['setup-missed'],'The service selection must exist');
+ for(const id of ['setup-missed','setup-after-hours','setup-enquiry','setup-questions','setup-calendar','setup-notifications','setup-follow-up'])c.check(id,false);
+ c.click('continue-signup');assert.equal(c.fields['signup-section'].hidden,true);assert.match(c.fields['setup-error'].textContent,/choose at least one/i);
+});
+test('sign-up validates name and email, completes only a local preview and does not call a server',()=>{
+ const c=mockClient({});
+ assert(c.fields['continue-signup'],'The sign-up journey must exist');
+ c.click('continue-signup');assert(c.submit('signup-form'));assert.match(c.fields['signup-error'].textContent,/name/i);
+ c.set('signup-name','Taylor Example');c.set('signup-email','not-an-email');c.submit('signup-form');assert.match(c.fields['signup-error'].textContent,/email/i);
+ assert.equal(c.fields['signup-complete'].hidden,true);
+ c.set('signup-email','taylor@example.com');c.submit('signup-form');
+ assert.equal(c.fields['signup-complete'].hidden,false);assert.equal(c.fields['signup-form'].hidden,true);
+ assert.equal(c.requests.length,0);assert.equal(c.fields['signup-name'].value,'');assert.equal(c.fields['signup-email'].value,'');
+});
+test('changing chosen services invalidates a completed sign-up preview and shows the revised choices',()=>{
+ const c=mockClient({});
+ assert(c.fields['continue-signup'],'The sign-up journey must exist');
+ c.click('continue-signup');c.set('signup-name','Taylor');c.set('signup-email','taylor@example.com');c.submit('signup-form');
+ c.check('setup-calendar',true);assert.equal(c.fields['signup-complete'].hidden,true);assert.equal(c.fields['signup-form'].hidden,false);
+ assert(c.fields['signup-choices'].children.some(x=>x.textContent==='Book appointments'));
+ c.click('example');assert.equal(c.fields['signup-section'].hidden,true);assert.equal(c.fields['setup-calendar'].checked,false);assert.equal(c.fields['setup-missed'].checked,true);
 });

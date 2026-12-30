@@ -48,3 +48,16 @@ A prepared demonstration can carry an editable public business snapshot in a
 bounded #demo= fragment. It does not contact the website or server, and is
 explicitly labelled as a prepared example rather than a scan. Never put private
 caller or account information, credentials, or secret access links in it.
+
+### Service selection and sign-up preview
+
+After the call demonstration, the owner chooses the receptionist's requested
+services. Four core preferences are selected initially; calendar booking,
+notifications and enquiry follow-up are optional. These are draft preferences,
+not active services or product availability guarantees. The next step shows
+the chosen business and options and validates a name and email in a local
+sign-up preview. It performs no network request, sends no contact details,
+and creates no account, trial, subscription or bill. Contact fields clear
+after submission and on reset. Changing the setup invalidates completion.
+Real sign-up, secure tenant-specific persistence, pricing agreement and
+provider activation require the separate approved onboarding work.

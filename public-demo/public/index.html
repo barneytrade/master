@@ -14,6 +14,7 @@
 /* Forms must fit even when a mobile screen has very little space. */
 #scan-status:empty{display:none}
 .audio-fallback{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f7faf8;min-width:0}.audio-fallback audio{display:block;width:100%;max-width:100%;margin-top:8px}
+.setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.setup-option{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fcfefc;cursor:pointer;min-width:0}.setup-option:has(input:checked){border-color:#83b59c;background:#f0f7f3}.setup-option input{flex:0 0 20px;width:20px;height:20px;margin:1px 0 0;accent-color:var(--green);cursor:pointer}.setup-option span{min-width:0;overflow-wrap:anywhere}.setup-option strong{display:block;font-size:15px;line-height:1.4}.setup-option small{display:block;font-size:13px;line-height:1.45;margin-top:4px;color:var(--muted)}.setup-more{margin-top:22px!important}.setup-error{color:#95421f;font-size:13px;line-height:1.5;margin-top:8px}.setup-error:empty{display:none}.signup-summary{background:#f0f7f3;border:1px solid #dce6df;border-radius:12px;padding:15px;margin:14px 0}.signup-summary strong{overflow-wrap:anywhere}.signup-summary ul{padding-left:20px;line-height:1.55;font-size:14px;margin:8px 0 0}.signup-form{max-width:580px}.signup-complete{padding:16px;border:1px solid #b7cfc1;border-radius:12px;background:#f0f7f3}.signup-complete p,.signup-complete li{line-height:1.5}.signup-complete ol{padding-left:22px;font-size:14px;color:var(--muted)}@media(max-width:720px){.setup-grid{grid-template-columns:minmax(0,1fr)}.setup-option{padding:13px}}
 .guide-panel{margin:16px 0;padding:16px;border:1px solid #b7cfc1;background:#f0f7f3;border-radius:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .guide-panel .hint{margin-bottom:9px}.guide-panel .field{margin-top:9px}.guide-panel .field textarea{background:#fff;min-height:85px}
 .guide-answer{max-width:100%;overflow-y:hidden;resize:vertical;line-height:1.5;overflow-wrap:anywhere}
@@ -98,6 +99,37 @@ html,body{max-width:100%;overflow-x:clip}
 <section class="card full"><h2>See your receptionist in action</h2><p class="hint">Here’s how a missed call could become a useful job lead. This is a simulated example, not a live call or booking.</p><div class="scenario-row"><label class="field">Caller language<select id="caller-language"><option id="english-label" value="en">English (UK)</option><option value="es">Español (Spanish)</option></select></label><label class="field">Try a different type of call<select id="scenario"><option id="missed-label" value="missed">New job enquiry</option><option value="pricing">Pricing question</option><option value="faq">Common question</option><option value="terminology">Customer uses trade language</option><option value="emergencies">Urgent or emergency call</option></select></label><button class="btn" id="run" type="button">Show my sample call</button></div>
 <div id="conversation" hidden><div class="scan-row"><button class="btn secondary" id="play-audio" type="button">Listen to sample call</button><button class="btn secondary" id="stop-audio" type="button" disabled>Stop audio</button></div><p class="note" id="spanish-note" hidden>Spanish sample only. Website policies are not translated or confirmed.</p><p class="status" id="audio-status" role="status">Uses a voice on your device when available. No live call.</p><div id="audio-fallback" class="audio-fallback" hidden><p class="small">Generic English receptionist greeting. This is a recording, not a personalised call.</p><audio id="recorded-audio" controls preload="none" src="/sample-receptionist.mp3" aria-label="Recorded example receptionist greeting">Your browser cannot play this recording.</audio></div><div class="chat"><div class="bubble agent"><b>Receptionist</b><span id="greeting"></span></div><div class="bubble caller"><b>Customer</b><span id="request"></span></div><div class="bubble agent"><b>Receptionist</b><span id="question"></span></div><div class="bubble caller"><b>Customer</b><span id="caller-reply">Yes please, I can tell you where I am and when I’m free.</span></div><div class="bubble agent"><b>Receptionist</b><span id="closing">Thanks. I’ll pass your details to the team so they can get back to you. I can’t promise a time yet.</span></div></div><div class="enquiry"><strong id="capture-label">Example enquiry captured</strong><p id="enquiry-service"></p><p id="enquiry-area"></p><p id="callback-format"></p><p id="enquiry-next">Next step: team to call back.</p><p>No appointment has been booked or action taken.</p></div></div>
 </section>
+<section class="card full" id="setup-section" aria-labelledby="setup-title">
+<h2 id="setup-title">What would you like your receptionist to do?</h2>
+<p class="hint">Choose the services you want. These are your preferences, not active services.</p>
+<div class="setup-grid" role="group" aria-label="Receptionist services">
+<label class="setup-option"><input type="checkbox" id="setup-missed" checked><span><strong>Answer missed calls</strong><small>Pick up when you're working or can't get to the phone.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-after-hours" checked><span><strong>Answer outside opening hours</strong><small>Take enquiries when your business is closed.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-enquiry" checked><span><strong>Capture enquiry details</strong><small>Find out what the caller needs, where they are and how urgent it is.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-questions" checked><span><strong>Answer questions about your business</strong><small>Explain your services and approved prices using the information you provide.</small></span></label>
+</div>
+<h3 class="setup-more">Other things we can set up</h3>
+<div class="setup-grid" role="group" aria-label="Optional services">
+<label class="setup-option"><input type="checkbox" id="setup-calendar"><span><strong>Book appointments</strong><small>Arrange times in your connected calendar, subject to your availability.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-notifications"><span><strong>Send notifications</strong><small>Let your team know when a new enquiry needs attention.</small></span></label>
+<label class="setup-option"><input type="checkbox" id="setup-follow-up"><span><strong>Follow up on unanswered enquiries</strong><small>Remind the team or arrange follow-up once your rules are agreed.</small></span></label>
+</div>
+<div class="scan-row"><button class="btn" id="continue-signup" type="button">Continue to sign up</button></div>
+<p id="setup-error" class="setup-error" role="status"></p>
+</section>
+<section class="card full" id="signup-section" aria-labelledby="signup-title" hidden>
+<h2 id="signup-title">Sign up to TradeRelay</h2>
+<p class="hint">This is a sign-up preview. Use example details if you prefer. No account will be created, and nothing is sent.</p>
+<div class="signup-summary"><strong id="signup-business"></strong><ul id="signup-choices"></ul><button id="edit-setup" class="guide-link" type="button">Change my choices</button></div>
+<form class="signup-form" id="signup-form" novalidate>
+<label class="field">Your name<input type="text" id="signup-name" autocomplete="off" maxlength="100" required></label>
+<label class="field">Your email address<input type="email" id="signup-email" autocomplete="off" maxlength="254" required></label>
+<p class="note">You won't be asked for payment details. We'll agree the price before starting a real service.</p>
+<div class="scan-row"><button class="btn" type="submit" id="signup-submit">Complete demo sign-up</button></div>
+<p class="setup-error" id="signup-error" role="alert"></p>
+</form>
+<div id="signup-complete" class="signup-complete" hidden role="status"><h3>Your demo setup is ready</h3><p>In the live service, we would now help you get your receptionist ready.</p><ol><li>Agree your service and price.</li><li>Connect your phone and any selected services.</li><li>Test your receptionist together before you switch it on.</li></ol><p class="note">No account, subscription, phone connection or payment has been created.</p></div>
+</section>
 </div>
 </main>
 <footer class="footer">TradeRelay · Public demo only. No real calls, bookings, messages or payments.</footer>
@@ -145,7 +177,7 @@ function stopSpeech(status='Uses a voice on your device when available. No live 
  if(speaking){speaking=false;try{window.speechSynthesis?.cancel();}catch{}}
  $('stop-audio').disabled=true;$('play-audio').disabled=false;$('audio-status').textContent=status;
 }
-function clearCall(){stopSpeech();$('conversation').hidden=true;}
+function clearCall(){stopSpeech();$('conversation').hidden=true;refreshSignup();}
 function localize(){
  const us=isUS(),settings=countrySettings[country];
  document.documentElement.lang=settings.locale;
@@ -437,7 +469,7 @@ $('services').addEventListener('input',()=>{useSuggestedValue();clearCall();});
 $('name').addEventListener('input',clearCall);$('area').addEventListener('input',clearCall);
 $('job-value').addEventListener('input',()=>{editedValue=true;$('value-note').textContent='Using the job value you entered.';update();});
 document.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>{jobs=Number(b.dataset.count);document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
-$('example').addEventListener('click',()=>{resetGuide();$('call-handling').value='';if(window.location?.hash?.startsWith('#demo=')&&window.history?.replaceState){window.history.replaceState(null,'',window.location.pathname+window.location.search);}scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;$('website').value='';$('hours').value='';$('sources').hidden=true;$('scan-status').textContent='';$('name').value='Example Plumbing';$('services').value=defaultServices[country];$('area').value='Your local area';delete enteredValues[country];editedValue=false;editedTone=false;$('tone').value='straightforward';$('tone-status').textContent='Suggested tone. Change it to suit your business.';terminologyExamples.clear();suggestedTerms.clear();for(const k of knowledgeKeys){knowledgeInput(k).value='';$('status-'+k).textContent='No website evidence yet.';$('evidence-'+k).replaceChildren();$('evidence-'+k).hidden=true;updateKnowledgeCount(k);}$('knowledge-status').textContent='Scan your website for suggested answers, trade language and policies. Add anything important that isn’t on the site.';$('scenario').value='missed';$('caller-language').value='en';jobs=1;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.count==='1')));useSuggestedValue();fitTextareas();clearCall();});
+$('example').addEventListener('click',()=>{resetSignup();resetGuide();$('call-handling').value='';if(window.location?.hash?.startsWith('#demo=')&&window.history?.replaceState){window.history.replaceState(null,'',window.location.pathname+window.location.search);}scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;$('website').value='';$('hours').value='';$('sources').hidden=true;$('scan-status').textContent='';$('name').value='Example Plumbing';$('services').value=defaultServices[country];$('area').value='Your local area';delete enteredValues[country];editedValue=false;editedTone=false;$('tone').value='straightforward';$('tone-status').textContent='Suggested tone. Change it to suit your business.';terminologyExamples.clear();suggestedTerms.clear();for(const k of knowledgeKeys){knowledgeInput(k).value='';$('status-'+k).textContent='No website evidence yet.';$('evidence-'+k).replaceChildren();$('evidence-'+k).hidden=true;updateKnowledgeCount(k);}$('knowledge-status').textContent='Scan your website for suggested answers, trade language and policies. Add anything important that isn’t on the site.';$('scenario').value='missed';$('caller-language').value='en';jobs=1;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.count==='1')));useSuggestedValue();fitTextareas();clearCall();});
 // Spanish preview is a scripted conversation, not a translation of unverified site policy.
 const spanishScenarios={
  pricing:{label:'Pricing inquiry',request:'¿Cuánto me costaría el trabajo?',question:'No tengo un precio confirmado. Le pediré al equipo que prepare un presupuesto.'},
@@ -525,6 +557,68 @@ $('run').addEventListener('click',()=>{
  $('spanish-note').hidden=!spanish;
  $('conversation').hidden=false;
 });
+// Keep choices separate from the receptionist's sample conversation. This is a
+// local sign-up preview only. No contact details, account or payment are sent.
+const setupChoices=[
+ ['setup-missed','Answer missed calls',true],
+ ['setup-after-hours','Answer outside opening hours',true],
+ ['setup-enquiry','Capture enquiry details',true],
+ ['setup-questions','Answer questions about your business',true],
+ ['setup-calendar','Book appointments',false],
+ ['setup-notifications','Send notifications',false],
+ ['setup-follow-up','Follow up on unanswered enquiries',false]
+];
+let completedSetup=null;
+function selectedSetup(){return setupChoices.filter(([id])=>$(id).checked);}
+function setupSignature(){
+ return JSON.stringify([selectedSetup().map(([id])=>id),country,...['name','services','area','hours','tone','call-handling','knowledge-faqs','knowledge-terminology','knowledge-pricing','knowledge-emergencies'].map(id=>$(id).value)]);
+}
+function refreshSignup(){
+ if($('signup-section').hidden)return;
+ const selected=selectedSetup();
+ $('signup-business').textContent=$('name').value.trim()||'Your business';
+ const choices=selected.map(([,label])=>{const item=document.createElement('li');item.textContent=label;return item;});
+ if(!choices.length){const item=document.createElement('li');item.textContent='No services selected';choices.push(item);}
+ $('signup-choices').replaceChildren(...choices);
+ if(completedSetup&&completedSetup!==setupSignature()){
+  completedSetup=null;$('signup-complete').hidden=true;$('signup-form').hidden=false;
+ }
+}
+function resetSignup(){
+ completedSetup=null;for(const [id,,recommended] of setupChoices)$(id).checked=recommended;
+ $('signup-name').value='';$('signup-email').value='';$('signup-section').hidden=true;$('signup-complete').hidden=true;$('signup-form').hidden=false;
+ $('setup-error').textContent='';$('signup-error').textContent='';$('signup-choices').replaceChildren();
+}
+function setupError(){
+ if(!selectedSetup().length){$('setup-error').textContent='Choose at least one service to continue.';return true;}
+ $('setup-error').textContent='';return false;
+}
+for(const [id] of setupChoices)$(id).addEventListener('change',()=>{$('setup-error').textContent='';$('signup-error').textContent='';refreshSignup();});
+$('hours').addEventListener('input',refreshSignup);
+$('continue-signup').addEventListener('click',()=>{
+ if(setupError())return;
+ stopSpeech();$('signup-section').hidden=false;refreshSignup();
+ $('signup-section').scrollIntoView?.({block:'start',behavior:'smooth'});
+ $('signup-name').focus?.({preventScroll:true});
+});
+$('edit-setup').addEventListener('click',()=>{
+ $('setup-section').scrollIntoView?.({block:'start',behavior:'smooth'});
+ $('setup-missed').focus?.({preventScroll:true});
+});
+for(const id of ['signup-name','signup-email'])$(id).addEventListener('input',()=>{$('signup-error').textContent='';});
+$('signup-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ const fail=(message,id)=>{$('signup-error').textContent=message;$(id)?.focus?.();};
+ if(!selectedSetup().length){fail('Choose at least one service above.','setup-missed');return;}
+ if(!$('name').value.trim()){fail('Enter your business name above.','name');return;}
+ if(!$('signup-name').value.trim()){fail('Enter your name.','signup-name');return;}
+ const email=$('signup-email').value.trim();
+ if(email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||email.split('@').length!==2){fail('Enter a valid email address.','signup-email');return;}
+ $('signup-name').value='';$('signup-email').value='';$('signup-error').textContent='';
+ completedSetup=setupSignature();$('signup-form').hidden=true;$('signup-complete').hidden=false;
+ $('signup-complete').scrollIntoView?.({block:'nearest',behavior:'smooth'});
+});
+// End of the local sign-up preview.
 // A prepared example is an explicitly supplied, editable snapshot, not a scan.
 // The fragment is local to the browser; loading it never initiates a request.
 function loadPreparedExample(){
