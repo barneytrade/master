@@ -4,9 +4,6 @@
   "functions": {
     "api/scan.mjs": {
       "maxDuration": 20
-    },
-    "api/search.mjs": {
-      "maxDuration": 20
     }
   },
   "headers": [
