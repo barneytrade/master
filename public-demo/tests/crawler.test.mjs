@@ -57,3 +57,13 @@ test('tone suggestion uses website signals and defaults when insufficient eviden
  assert.equal(suggestTone([{url:'https://foo.com/',excerpt:'Fully qualified, certified professional electricians.'}]).style,'professional');
  assert.equal(suggestTone([{url:'https://foo.com/',excerpt:'Contact us at any time.'}]).source,null);
 });
+test('filters cookie notices, trims SEO titles and favours actual service labels and overview pages',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const r=extractPage('<title>Example Plumbing | Plumbing and Heating Services in London</title><p>Our advertising suppliers personalise the advertising you see on our services.</p><p>We are friendly, local and family-run, with years of experience.</p><a href="/services/plumbing/emergency/">Emergency plumbing</a><a href="/services/">All services</a><a href="/contact/">Contact us</a><p>We cover Greater London and Kent.</p>','https://foo.com/');
+ assert.equal(r.fields.name.value,'Example Plumbing');
+ assert.match(r.fields.services.value,/Plumbing and Heating Services/);
+ assert.match(r.fields.services.value,/Emergency plumbing/);
+ assert(!r.fields.services.value.includes('advertising'));
+ assert.equal(r.links[0],'https://foo.com/services/');
+ assert(!r.excerpt.includes('advertising'));
+});
