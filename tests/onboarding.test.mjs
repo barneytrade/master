@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {calculateCase,createDraft,suggestQuestions} from '../public/onboarding-model.mjs';
+const example={calls:100,missed:25,recovery:80,qualified:70,conversion:40,jobValue:300,margin:50,fee:149,setup:0};
+test('case uses incremental calls and contribution rather than gross revenue',()=>{const c=calculateCase(example);assert.equal(c.recovered,20);assert.equal(c.qualified,14);assert.equal(c.jobs,5.6);assert.ok(Math.abs(c.revenue-1680)<1e-8);assert.ok(Math.abs(c.net-691)<1e-8);assert.ok(Math.abs(c.annual-8292)<1e-8);});
+test('unknown or invalid inputs are not silently treated as zero',()=>{assert.equal(calculateCase({...example,calls:''}),null);assert.throws(()=>calculateCase({...example,recovery:101}));});
+test('no benefit yields negative net and no payback',()=>{const c=calculateCase({...example,missed:0,setup:100});assert.equal(c.net,-149);assert.equal(c.payback,null);assert.equal(c.annual,-1888);});
+test('suggestions follow services rather than assuming a trade',()=>{assert.equal(suggestQuestions('Plumbing and decorating').length,2);assert.deepEqual(suggestQuestions('General services'),[]);});
+test('draft excludes unapproved facts, questions and unsupported configuration IDs',()=>{const d=createDraft({domain:'https://sample.example',facts:{name:{value:'Example',approved:true},services:{value:'Plumbing',approved:false}},selected:['missed','unknown'],questions:[{id:'plumbing',question:'Question',approved:false}],assumptions:example});assert.equal(d.status,'draft_not_activated');assert.equal(d.approvedFacts.services,null);assert.deepEqual(d.requestedConfigurations,['missed']);assert.deepEqual(d.approvedQuestions,[]);});
