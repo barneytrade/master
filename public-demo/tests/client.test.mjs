@@ -55,18 +55,37 @@ test('unsupported evidence URLs are not rendered as links; blank knowledge remai
  assert.equal(c.fields['knowledge-pricing'].value,'');
  assert.match(c.fields['status-pricing'].textContent,/Not found/);
 });
-test('business names use the primary action to open real search results and never get sent to the crawler',async()=>{
- const c=mockClient({});
- for(const name of ['Pimlico','Pimlico Plumbers London','J Smith & Sons Ltd.']){
-  c.set('website',name);await c.click('scan');
-  assert.equal(c.requests.length,0);
-  const u=new URL(c.openings.at(-1)[0]);
-  assert.equal(u.hostname,'www.google.com');
-  assert.equal(u.searchParams.get('q'),name+' official website');
-  assert.equal(c.fields['web-search'].hidden,false);
-  assert.match(c.fields['scan-status'].textContent,/Choose your business website/);
-  assert.doesNotMatch(c.fields['scan-status'].textContent,/port|login/i);
+test('business name searches stay inside the demo, show choices and crawl only the selected site',async()=>{
+ const c=mockClient(url=>({ok:true,json:async()=>url==='/api/search'?{results:[
+  {name:'Example Plumbing',url:'https://foo.com/',snippet:'Plumbers in London'},
+  {name:'Example Heating',url:'https://bar.co.uk/',snippet:'Heating repairs'},
+  {name:'Unsafe',url:'javascript:alert(1)'}
+ ]}:{url:'https://foo.com/',fields:{name:{value:'Example Plumbing'},services:{value:'Plumbing repairs'}},pages:[{url:'https://foo.com/'}]}}));
+ c.set('website','Example Plumbing London');await c.click('scan');
+ assert.deepEqual(c.requests,[{url:'/api/search',body:{query:'Example Plumbing London'}}]);
+ assert.equal(c.openings.length,0);
+ assert.equal(c.fields['business-results'].hidden,false);
+ assert.equal(c.fields['business-results'].children.length,2);
+ assert.match(c.fields['scan-status'].textContent,/Which of these/);
+ await c.fields['business-results'].children[0].handlers.click();
+ assert.equal(c.requests[1].url,'/api/scan');assert.equal(c.requests[1].body.url,'https://foo.com/');
+ assert.equal(c.fields.name.value,'Example Plumbing');
+ assert.equal(c.fields['business-results'].hidden,true);
+});
+test('empty matching results and unavailable search give honest fallback without opening another tab',async()=>{
+ for(const response of [{ok:true,json:async()=>({results:[]})},{ok:false,status:503,json:async()=>({error:'provider unavailable'})}]){
+  const c=mockClient(()=>response);c.set('website','Pimlico');await c.click('scan');
+  assert.equal(c.openings.length,0);assert.equal(c.fields['business-results'].hidden,true);
+  assert.match(c.fields['scan-status'].textContent,/website address/);
  }
+});
+test('editing the name during a search discards stale results',async()=>{
+ let resolve;
+ const c=mockClient(()=>new Promise(r=>{resolve=r}));c.set('website','Old name');
+ const pending=c.click('scan');c.set('website','New name');
+ resolve({ok:true,json:async()=>({results:[{name:'Old business',url:'https://foo.com/'}]})});await pending;
+ assert.equal(c.fields['business-results'].hidden,true);assert.equal(c.fields.scan.disabled,false);
+ assert.equal(c.fields.website.value,'New name');
 });
 test('a chosen website is crawled directly; technical errors are not shown to the customer',async()=>{
  const c=mockClient(()=>({ok:false,status:400,json:async()=>({error:'Use a public website domain without a login or custom port.'})}));
@@ -78,7 +97,7 @@ test('a chosen website is crawled directly; technical errors are not shown to th
  assert.doesNotMatch(c.fields['scan-status'].textContent,/port|login/i);
  c.set('website','foo.co.uk/services');await c.click('scan');
  assert.equal(c.requests.length,2);
- assert.equal(c.fields['web-search'].hidden,true);
+ assert.equal(c.fields['business-results'].hidden,true);
 });
 
 test('useful vocabulary includes definitions and synonyms; simulated conversation understands the term',async()=>{
