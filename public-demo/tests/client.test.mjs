@@ -17,11 +17,12 @@ function mockClient(response){
  fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
  const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
  const document={getElementById:id=>fields[id],querySelectorAll:()=>buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
- const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>response})});
+ const requests=[],openings=[];
+ const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,window:{open:(...args)=>openings.push(args)},fetch:async(url,opts)=>{requests.push({url,body:JSON.parse(opts.body)});return typeof response==='function'?response(url,opts):{ok:true,json:async()=>response};}});
  vm.runInContext(script,context);
  const set=(id,value)=>{fields[id].value=value;fields[id].handlers.input?.();fields[id].handlers.change?.();};
  const click=id=>fields[id].handlers.click();
- return {fields,buttons,set,click};
+ return {fields,buttons,set,click,requests,openings};
 }
 test('scan loads editable knowledge and links, sample scenarios use data, reset clears findings',async()=>{
  const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Combi boiler servicing'},coverage:{value:'London'},hours:{value:''}},tone:{style:'warm',signals:['friendly','local']},pages:[{url:'https://foo.com/'}],knowledge:{
@@ -52,4 +53,29 @@ test('unsupported evidence URLs are not rendered as links; blank knowledge remai
  assert.equal(c.fields['evidence-faqs'].children.length,0);
  assert.equal(c.fields['knowledge-pricing'].value,'');
  assert.match(c.fields['status-pricing'].textContent,/Not found/);
+});
+test('business names use the primary action to open real search results and never get sent to the crawler',async()=>{
+ const c=mockClient({});
+ for(const name of ['Pimlico','Pimlico Plumbers London','J Smith & Sons Ltd.']){
+  c.set('website',name);await c.click('scan');
+  assert.equal(c.requests.length,0);
+  const u=new URL(c.openings.at(-1)[0]);
+  assert.equal(u.hostname,'www.google.com');
+  assert.equal(u.searchParams.get('q'),name+' official website');
+  assert.equal(c.fields['web-search'].hidden,false);
+  assert.match(c.fields['scan-status'].textContent,/Choose your business website/);
+  assert.doesNotMatch(c.fields['scan-status'].textContent,/port|login/i);
+ }
+});
+test('a chosen website is crawled directly; technical errors are not shown to the customer',async()=>{
+ const c=mockClient(()=>({ok:false,status:400,json:async()=>({error:'Use a public website domain without a login or custom port.'})}));
+ c.set('website','https://www.foo.com:8443');await c.click('scan');
+ assert.equal(c.requests.length,1);
+ assert.equal(c.requests[0].body.url,'https://www.foo.com:8443');
+ assert.equal(c.openings.length,0);
+ assert.match(c.fields['scan-status'].textContent,/Check the website address/);
+ assert.doesNotMatch(c.fields['scan-status'].textContent,/port|login/i);
+ c.set('website','foo.co.uk/services');await c.click('scan');
+ assert.equal(c.requests.length,2);
+ assert.equal(c.fields['web-search'].hidden,true);
 });

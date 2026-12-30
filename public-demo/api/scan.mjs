@@ -20,8 +20,8 @@ export default async function handler(req,res){
  if(origin!=='https://'+host)return send(403,{error:'Only the demo page can request a scan.'});
  if(Number(req.headers['content-length'])>3000)return send(413,{error:'Website address too long.'});
  const input=typeof req.body==='string'?(()=>{try{return JSON.parse(req.body)}catch{return null}})():req.body;
- if(!input||typeof input.url!=='string'||input.url.length>2000)return send(400,{error:'Enter a public business website.'});
- let url;try{url=safeUrl(input.url).href;}catch(e){return send(400,{error:e.message});}
+ if(!input||typeof input.url!=='string'||input.url.length>2000)return send(400,{error:'Enter a business website address.'});
+ let url;try{url=safeUrl(input.url).href;}catch{return send(400,{error:'Check the website address and try again.'});}
  // Vercel supplies this IP header. The fallback shares a conservative bucket.
  const caller=String(req.headers['x-vercel-forwarded-for']||'unknown').split(',')[0].trim().slice(0,100);
  if(!admit(caller)){res.setHeader('Retry-After','300');return send(429,{error:'The demo has reached its scan limit. Try again in a few minutes or enter your business details manually.'});}

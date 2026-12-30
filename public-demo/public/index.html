@@ -18,10 +18,10 @@
 <main>
 <div class="hero"><h1>Never miss your next job.</h1><p>Meet the receptionist that answers when you’re on a job, captures the details and helps you win more work.</p></div>
 <div class="layout">
-<section class="card" aria-labelledby="business-title"><h2 id="business-title">Make it yours</h2><p class="hint">Give us your website. We’ll find what you do and where you work. You can change anything we find or use the example.</p>
-<label class="field">Website or business name<input id="website" type="text" inputmode="url" placeholder="yourbusiness.co.uk or business name" maxlength="2000" autocomplete="url"></label>
-<div class="scan-row"><button class="btn" id="scan" type="button">Find my business details</button><a class="btn secondary search-link" id="web-search" href="https://www.google.com/search?q=local+trade+business" target="_blank" rel="noopener noreferrer">Search the web</a></div>
-<p class="status" id="scan-status" role="status">Enter a website to read its public pages. Or type your business name and town, search the web, then paste the website address here.</p>
+<section class="card" aria-labelledby="business-title"><h2 id="business-title">Make it yours</h2><p class="hint">Enter your business name or website. We’ll help you find your website and fill in your business details.</p>
+<label class="field">Website or business name<input id="website" type="text" inputmode="search" enterkeyhint="search" placeholder="e.g. Pimlico Plumbers or yourbusiness.co.uk" maxlength="2000" autocomplete="off"></label>
+<div class="scan-row"><button class="btn" id="scan" type="button">Find my business details</button><a class="btn secondary search-link" id="web-search" href="https://www.google.com/search?q=local+trade+business" target="_blank" rel="noopener noreferrer" hidden>Open search results</a></div>
+<p class="status" id="scan-status" role="status">Enter a name or website address. Include your town if it helps identify the business.</p>
 <div id="sources" class="sources" hidden></div>
 <label class="field">Business name<input id="name" maxlength="100" value="Example Plumbing" autocomplete="off"></label>
 <label class="field">What work do you do?<textarea id="services" maxlength="1000">Plumbing repairs, leaking taps, blocked drains</textarea></label>
@@ -30,7 +30,7 @@
 <label class="field">How should your receptionist sound?<select id="tone"><option value="straightforward">Friendly and straightforward</option><option value="warm">Warm and local</option><option value="professional">Professional and precise</option><option value="reassuring">Calm and reassuring</option></select></label>
 <p class="status" id="tone-status">Suggested tone. Change it to suit your business.</p>
 <button class="btn secondary example" type="button" id="example">Reset example</button>
-<p class="note">Example Plumbing is fictional. A scan sends only the website address to our crawler, which reads up to five public pages. Your other entries stay in this page. The web search opens Google in a new tab.</p>
+<p class="note">Example Plumbing is fictional. Website scans read up to five public pages. Business name searches open Google in a new tab.</p>
 </section>
 <section class="card" aria-labelledby="case-title"><h2 id="case-title">What’s an extra job worth?</h2><p class="hint">You don't need to know how many calls you miss. See what even a couple of extra jobs could mean.</p>
 <label class="field" for="job-value">How much do you normally charge for a job?</label>
@@ -136,10 +136,42 @@ const voiceStyles={
  reassuring:{greeting:n=>'Hello, you’re through to '+n+'. I’m here to help. Tell me what’s happened.',close:'Thanks for explaining. I’ll make sure the team has the details so they can call you back. I can’t confirm when they’ll be available yet.'}
 };
 $('tone').addEventListener('change',()=>{editedTone=true;$('tone-status').textContent='Using the tone you chose.';clearCall();});
-function searchLink(){const parts=[$('website').value.trim()||$('name').value.trim(),$('area').value.trim()].filter(Boolean);$('web-search').href='https://www.google.com/search?q='+encodeURIComponent(parts.join(' ')||'local trade business');}
-$('website').addEventListener('input',searchLink);$('name').addEventListener('input',searchLink);$('area').addEventListener('input',searchLink);
+function isWebsiteInput(value){
+ const input=String(value||'').trim();
+ if(/^[a-z][a-z\d+.-]*:\/\//i.test(input)||/^https?:/i.test(input))return true;
+ if(!input||/\s/.test(input))return false;
+ try{const u=new URL('https://'+input);return u.hostname.includes('.')&&!u.hostname.endsWith('.');}catch{return false;}
+}
+const initialSearchHint='Enter a name or website address. Include your town if it helps identify the business.';
+function searchUrl(input){return 'https://www.google.com/search?q='+encodeURIComponent(input.trim()+' official website');}
+function searchLink(){
+ const input=$('website').value.trim();
+ $('web-search').href=searchUrl(input||$('name').value.trim()||'local trade business');
+ if(!$('scan').disabled)$('scan').textContent=input&&isWebsiteInput(input)?'Find my business details':input?'Find my business':'Find my business details';
+}
+$('website').addEventListener('input',()=>{if(!$('scan').disabled){$('scan-status').textContent=initialSearchHint;$('web-search').hidden=true;}searchLink();});
+$('name').addEventListener('input',searchLink);$('area').addEventListener('input',searchLink);
+function friendlyScanError(error){
+ if(error?.name==='AbortError'||/time(?:d)? out|too long/i.test(error?.message||''))return 'The website took too long to respond. Try again or enter your details below.';
+ if(error?.status===429)return 'Too many scans just now. Try again in a few minutes.';
+ if(/does not allow automated|excludes this page/i.test(error?.message||''))return 'That website does not allow us to read its pages. You can enter your details below.';
+ if(/website address|public (?:business |website |internet)|valid website|login|custom port/i.test(error?.message||''))return 'Check the website address and try again, or enter your business details below.';
+ return 'We couldn’t read that website. Try another address or enter your details below.';
+}
 $('scan').addEventListener('click',async()=>{
- const input=$('website').value.trim();if(!input){$('scan-status').textContent='Enter your business website address first.';return;}
+ const input=$('website').value.trim();
+ if(!input){$('scan-status').textContent='Enter your business name or website address.';return;}
+ if(!isWebsiteInput(input)){
+  scanSequence++;scanController?.abort();scanController=null;
+  const url=searchUrl(input);
+  $('web-search').href=url;$('web-search').hidden=false;
+  $('scan-status').textContent='Choose your business website in the search results, then paste its address here.';
+  // Synchronous with the button press so mobile browsers can open the tab.
+  // Keep the visible link as a fallback if popups are disabled.
+  try{window.open(url,'_blank','noopener,noreferrer');}catch{}
+  return;
+ }
+ $('web-search').hidden=true;
  const seq=++scanSequence;scanController?.abort();const controller=new AbortController();scanController=controller;
  const timeout=setTimeout(()=>controller.abort(),19000);
  $('scan').disabled=true;$('scan-status').textContent='Reading your website…';$('sources').hidden=true;
@@ -148,7 +180,7 @@ $('scan').addEventListener('click',async()=>{
  const beforeKnowledge=Object.fromEntries(knowledgeKeys.map(k=>[k,knowledgeInput(k).value]));
  try {
   const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:input}),signal:controller.signal});
-  const data=await r.json();if(!r.ok)throw Error(data.error||'We couldn’t read this website.');
+  const data=await r.json();if(!r.ok){const err=Error(data.error||'We couldn’t read this website.');err.status=r.status;throw err;}
   if(seq!==scanSequence)return;
   for(const [key,id] of Object.entries(mapping)){if($(id).value===before[id])$(id).value=String(data.fields?.[key]?.value||'').slice(0,$(id).maxLength);}
   if(!editedTone&&data.tone&&Object.hasOwn(voiceStyles,data.tone.style)){$('tone').value=data.tone.style;$('tone-status').textContent=data.tone.signals?.length?'Suggested from the site’s wording ('+data.tone.signals.join(', ')+'). Edit if needed.':'Suggested tone. The site did not provide enough clues to infer a distinct voice.';}
@@ -156,8 +188,8 @@ $('scan').addEventListener('click',async()=>{
   $('scan-status').textContent='Read '+(data.pages?.length||0)+' public page(s). Edit anything that isn’t right.'+(data.warnings?.length?' Some related pages could not be read.':'');
   const links=document.createElement('div');for(const p of data.pages||[]){try{const u=new URL(p.url);if(!['https:','http:'].includes(u.protocol))continue;const a=document.createElement('a');a.href=u.href;a.textContent=u.href;a.target='_blank';a.rel='noopener noreferrer';const row=document.createElement('div');row.append(a);links.append(row);}catch{}}
   $('sources').replaceChildren(document.createTextNode('Pages read'),links);$('sources').hidden=false;useSuggestedValue();clearCall();searchLink();
- }catch(e){if(seq===scanSequence)$('scan-status').textContent=e.name==='AbortError'?'The scan took too long. Enter your details below.':e.message+' You can enter your details below.';}
- finally{clearTimeout(timeout);if(seq===scanSequence){$('scan').disabled=false;scanController=null;}}
+ }catch(e){if(seq===scanSequence)$('scan-status').textContent=friendlyScanError(e);}
+ finally{clearTimeout(timeout);if(seq===scanSequence){$('scan').disabled=false;scanController=null;searchLink();}}
 });
 $('website').addEventListener('keydown',e=>{if(e.key==='Enter'){$('scan').click();}});
 
@@ -165,7 +197,7 @@ $('services').addEventListener('input',()=>{useSuggestedValue();clearCall();});
 $('name').addEventListener('input',clearCall);$('area').addEventListener('input',clearCall);
 $('job-value').addEventListener('input',()=>{editedValue=true;$('value-note').textContent='Using the job value you entered.';update();});
 document.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>{jobs=Number(b.dataset.count);document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
-$('example').addEventListener('click',()=>{scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;$('website').value='';$('hours').value='';$('sources').hidden=true;$('scan-status').textContent='Enter a website to read its public pages. Or type your business name and town, search the web, then paste the website address here.';$('name').value='Example Plumbing';$('services').value='Plumbing repairs, leaking taps, blocked drains';$('area').value='Your local area';editedValue=false;editedTone=false;$('tone').value='straightforward';$('tone-status').textContent='Suggested tone. Change it to suit your business.';for(const k of knowledgeKeys){knowledgeInput(k).value='';$('status-'+k).textContent='No website evidence yet.';$('evidence-'+k).replaceChildren();$('evidence-'+k).hidden=true;updateKnowledgeCount(k);}$('knowledge-status').textContent='Scan your website for suggested answers, trade language and policies. Add anything important that isn’t on the site.';$('scenario').value='missed';jobs=1;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.count==='1')));useSuggestedValue();clearCall();searchLink();});
+$('example').addEventListener('click',()=>{scanSequence++;scanController?.abort();scanController=null;$('scan').disabled=false;$('website').value='';$('hours').value='';$('sources').hidden=true;$('web-search').hidden=true;$('scan-status').textContent=initialSearchHint;$('name').value='Example Plumbing';$('services').value='Plumbing repairs, leaking taps, blocked drains';$('area').value='Your local area';editedValue=false;editedTone=false;$('tone').value='straightforward';$('tone-status').textContent='Suggested tone. Change it to suit your business.';for(const k of knowledgeKeys){knowledgeInput(k).value='';$('status-'+k).textContent='No website evidence yet.';$('evidence-'+k).replaceChildren();$('evidence-'+k).hidden=true;updateKnowledgeCount(k);}$('knowledge-status').textContent='Scan your website for suggested answers, trade language and policies. Add anything important that isn’t on the site.';$('scenario').value='missed';jobs=1;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.count==='1')));useSuggestedValue();clearCall();searchLink();});
 $('run').addEventListener('click',()=>{const name=$('name').value.trim()||'your business',area=$('area').value.trim()||'Location to be checked';const scenario=sampleScenario($('scenario').value,$('services').value);const tone=voiceStyles[$('tone').value]||voiceStyles.straightforward;$('greeting').textContent=tone.greeting(name);$('closing').textContent=tone.close;$('request').textContent=scenario.request;$('question').textContent=scenario.question;$('enquiry-service').textContent='Example enquiry: '+scenario.label+(scenario.policy?' · Draft emergency policy: '+scenario.policy:'');$('enquiry-area').textContent='Service area to check: '+area;$('conversation').hidden=false;});
 useSuggestedValue();searchLink();
 </script>

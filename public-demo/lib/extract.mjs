@@ -5,10 +5,10 @@ const text=s=>decode(String(s||'').replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').
 const list=v=>Array.isArray(v)?v:v==null?[]:[v];
 const label=v=>typeof v==='string'?v:v?.name||'';
 export function validateUrl(input){
- if(typeof input!=='string'||input.length>2000)throw Error('Enter a public business website URL.');
- let u;try{u=new URL(/^[a-z][a-z\d+.-]*:/i.test(input.trim())?input.trim():'https://'+input.trim());}catch{throw Error('Enter a valid website URL.');}
+ if(typeof input!=='string'||input.length>2000)throw Error('Enter a business website address.');
+ let u;try{u=new URL(/^[a-z][a-z\d+.-]*:/i.test(input.trim())?input.trim():'https://'+input.trim());}catch{throw Error('Check the website address and try again.');}
  const h=u.hostname.toLowerCase();
- if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port||!h.includes('.')||/^[\d.]+$/.test(h)||h.includes(':')||/(^|\.)(localhost|local|internal|lan|home|test|invalid|example)$/.test(h)||! /^[a-z\d](?:[a-z\d.-]*[a-z\d])?$/.test(h))throw Error('Use a public website domain without a login or custom port.');
+ if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port||!h.includes('.')||/^[\d.]+$/.test(h)||h.includes(':')||/(^|\.)(localhost|local|internal|lan|home|test|invalid|example)$/.test(h)||! /^[a-z\d](?:[a-z\d.-]*[a-z\d])?$/.test(h))throw Error('Check the website address and try again.');
  u.hash='';return u;
 }
 export function extractPage(html,url){
