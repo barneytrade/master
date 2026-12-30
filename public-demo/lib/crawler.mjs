@@ -138,10 +138,26 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
  async function allowed(u){
   const key=u.origin;
   if(!robotCache.has(key)){
-   const r=await read(new URL('/robots.txt',key),'robots');
+   const robotsUrl=new URL('/robots.txt',key);
+   let r;
+   // A short, bounded retry for network failures or an upstream 5xx response.
+   // Never retry a rate limit or an explicit access refusal.
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     r=await read(robotsUrl,'robots');
+     if(r.status<500||r.status>599||attempt===1)break;
+    }catch(error){
+     if(attempt===1||!/(could not connect|connection was interrupted|too long to respond)/i.test(error.message))throw error;
+    }
+    if(now()+1000>=deadline||connections>=MAX_CONNECTIONS)break;
+   }
+   if(!r)throw Error('The website access rules could not be checked right now.');
    if(r.status===404||r.status===410)robotCache.set(key,'');
    else if(r.status>=200&&r.status<300)robotCache.set(key,r.body);
-   else throw Error('The website does not allow automated access right now.');
+   else if(r.status===401||r.status===403)throw Error('The website refused our access check (HTTP '+r.status+').');
+   else if(r.status===429)throw Error('The website asked us to slow down (HTTP 429). Try again later.');
+   else throw Error('The website access rules could not be checked right now (HTTP '+r.status+').');
+
   }
   if(!robotsAllows(robotCache.get(key),u.pathname))throw Error('The website excludes this page from automated crawling.');
  }
@@ -188,7 +204,7 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
   options.sort((a,b)=>a.score-b.score);
   if(!options.length)break;
   const {u,k,link}=options[0];frontier.delete(link);visited.add(u.href);triedKinds.add(k);
-  try{const page=await html(u);pages.push(page);for(const next of page.links)if(frontier.size<250)frontier.add(next);}
+  try{const page=await html(u);if(!pages.some(p=>p.url===page.url))pages.push(page);for(const next of page.links)if(frontier.size<250)frontier.add(next);}
   catch{warnings.push('A related page could not be read.');}
  }
  const fields=Object.fromEntries(names.map(k=>[k,pages.map(p=>p.fields[k]).find(x=>x.value)||{value:'',source:'',method:''}]));

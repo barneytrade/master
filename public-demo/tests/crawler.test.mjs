@@ -137,3 +137,26 @@ test('trade vocabulary joins aliases, explains terms and supplies natural enquir
  assert(!onlyHeating.some(x=>x.term==='EICR'||x.term==='stop tap'));
  assert.deepEqual(mergeKnowledge([],'Accountancy services').terminology,[]);
 });
+
+test('retries a transient access-rules server error, without bypassing an explicit refusal or rate limit',async()=>{
+ let checks=0,pages=0;
+ const result=await scanWebsite('foo.com',{resolve:async()=>['93.184.216.34'],request:async(_u,_ip,{kind})=>{
+  if(kind==='robots')return ++checks===1?{status:503}:{status:200,body:'User-agent: *\nDisallow: /private/'};
+  pages++;return {status:200,body:'<title>Example Plumbing</title><p>We cover London and Kent.</p>'};
+ }});
+ assert.equal(checks,2);assert.equal(pages,1);assert.equal(result.pages.length,1);
+ for(const status of [403,429]){
+  let seen=0;
+  await assert.rejects(scanWebsite('foo.com',{resolve:async()=>['93.184.216.34'],request:async(_u,_ip,{kind})=>{assert.equal(kind,'robots');seen++;return{status};}}),new RegExp('HTTP '+status));
+  assert.equal(seen,1);
+ }
+});
+test('service-area landing pages use the business name rather than location headline and capture useful services and coverage',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const page=extractPage('<title>Gas Engineer in Anytown | Example Gas Engineer</title><p>Our team provides heating services in Anytown and the surrounding areas.</p><ul><li><a href="/boiler-installation/">Boiler installation</a></li><li>Radiator fitting</li><li><a href="/power-flushing/">Power flushing</a></li></ul><h2>Areas We Serve</h2>','https://examplegasengineer.co.uk/gas-engineer-in-anytown/');
+ assert.equal(page.fields.name.value,'Example Gas Engineer');
+ assert.match(page.fields.services.value,/Boiler installation/);assert.match(page.fields.services.value,/Radiator fitting/);assert.match(page.fields.services.value,/Power flushing/);
+ assert(!page.fields.services.value.includes('Example Gas Engineer'));
+ assert.equal(page.fields.coverage.value,'Anytown and the surrounding areas');
+ assert.equal(extractPage('<title>Example</title><h2>Areas We Serve</h2>','https://foo.co.uk/').fields.coverage.value,'');
+});

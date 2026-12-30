@@ -118,3 +118,9 @@ test('answer boxes resize on input, scan and when expanding a knowledge section'
  assert.match(html,/grid-template-columns:minmax\(0,1fr\)/);
  assert.match(html,/overflow-x:clip/);
 });
+
+test('business knowledge questions are before the business case on all screen sizes',()=>{
+ assert(html.indexOf('id="business-title"')!==-1 || html.includes('aria-labelledby="business-title"'));
+ assert(html.indexOf('aria-labelledby="business-title"')<html.indexOf('aria-labelledby="knowledge-title"'));
+ assert(html.indexOf('aria-labelledby="knowledge-title"')<html.indexOf('aria-labelledby="case-title"'));
+});
