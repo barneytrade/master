@@ -68,18 +68,20 @@ export function extractPage(html,url){
  }
  const bestName=candidates.sort((a,b)=>b.score-a.score)[0];
  if(bestName)add('name',bestName.value,bestName.method);
+ const brandStem=s=>normalized(s).replace(/(?:contractors?|services|company|group|solutions)$/,'');
+ const isBusinessName=s=>{const n=normalized(s),brand=normalized(bestName?.value||'');return !!brand&&(n===brand||brandStem(brand).length>=6&&brandStem(n)===brandStem(brand));};
  const business=businessCandidates.filter(x=>normalized(x.name)===normalized(bestName?.value||'')).sort((a,b)=>Number(sameDomain(b))-Number(sameDomain(a)))[0];
  const irrelevantService=s=>boilerplate(s)||/@|https?:\/\/|\bwww\.|\.(?:co\.uk|com|org|net)\b|(?:\+44|0)\s*(?:\d[\s().-]*){8,11}\b/i.test(s)||/^(?:our services|services|all services|home|about(?: us)?|contact(?: us)?|get in touch|view |read more|call |email |why choose|areas|local)|\b(?:gallery|cookie policy|privacy policy|terms and conditions|testimonials|reviews|copyright|social media|follow us)\b/i.test(s);
  if(business){
   add('coverage',list(business.areaServed||business.serviceArea).map(label).filter(Boolean).join(', '),'Business metadata');
-  const offers=list(business.hasOfferCatalog?.itemListElement||business.makesOffer).flatMap(x=>list(x.itemOffered||x.itemListElement||x)).map(x=>text(label(x.itemOffered||x))).filter(v=>v&&!irrelevantService(v)&&normalized(v)!==normalized(bestName?.value||''));
+  const offers=list(business.hasOfferCatalog?.itemListElement||business.makesOffer).flatMap(x=>list(x.itemOffered||x.itemListElement||x)).map(x=>text(label(x.itemOffered||x))).filter(v=>v&&!irrelevantService(v)&&!isBusinessName(v));
   add('services',offers.join(', '),'Business metadata');
   const hours=list(business.openingHours).join('; ')||list(business.openingHoursSpecification).map(x=>{const days=list(x.dayOfWeek).map(d=>String(d).split('/').pop()).join(', ');return days&&x.opens&&x.closes?`${days}: ${x.opens}–${x.closes}`:'';}).filter(Boolean).join('; ');
   add('hours',hours,'Business metadata');
  }
  const lines=safe.replace(/<(?:br\b[^>]*|\/(?:p|div|li|h[1-6]|section|tr))>/gi,'\n').split('\n').map(text).filter(x=>x.length>12&&x.length<=500&&!boilerplate(x));
  const links=[], serviceLabels=[];
- const validService=caption=>caption.length>=3&&caption.length<=105&&trade.test(caption)&&!irrelevantService(caption)&&normalized(caption)!==normalized(fields.name.value);
+ const validService=caption=>caption.length>=3&&caption.length<=105&&trade.test(caption)&&!irrelevantService(caption)&&!isBusinessName(caption);
  const servicePath=/\/(?:services?|plumbing|heating|boilers?|boiler[-_][\w-]+|drain[\w-]*|renewables?|heat[-_]pump[\w-]*|underfloor[\w-]*|power[-_]flush[\w-]*|smart[-_]thermostat[\w-]*|bathroom[\w-]*|oil[-_]boiler[\w-]*|emergency[\w-]*|air[-_]conditioning[\w-]*|electrical[\w-]*|radiator[\w-]*|renewable[\w-]*|solar[\w-]*)(?:\/|$)/i;
  // List items identify concrete work on service-area pages; menus often link via
  // dedicated service slugs instead of a /services/ parent.

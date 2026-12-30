@@ -217,3 +217,10 @@ test('a keyword-only domain does not override a corroborated trading name',async
  assert.equal(result.fields.name.value,'MPS Electrical Contractors Ltd');
  assert.equal(result.fields.services.value,'Electrical fault finding');
 });
+
+test('a shortened trading name is not mistaken for a description of work',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const result=extractPage('<title>MPS Electrical Contractors Ltd | MPS Electrical</title><ul><li>MPS Electrical</li><li>info@mps-electrical.com</li></ul>','https://www.electrician-leeds.com/');
+ assert.equal(result.fields.name.value,'MPS Electrical Contractors Ltd');
+ assert.equal(result.fields.services.value,'');
+});
