@@ -179,7 +179,7 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
    }
    if(r.status<200||r.status>=300)throw Error('The website could not be read (HTTP '+r.status+').');
    visited.add(current.href);
-   const extracted=extractPage(r.body,current.href);
+   const extracted=extractPage(r.body,current.href,{preferredCountry});
    return {url:current.href,...extracted};
   }
   throw Error('The site redirects too many times.');

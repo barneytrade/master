@@ -19,7 +19,7 @@ function countryCode(value){
  return null;
 }
 const states=new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
-function businessCountry(business,url){
+function businessCountry(business,url,html){
  const address=business?.address;
  const addresses=list(address).filter(a=>a&&typeof a==='object');
  const explicit=addresses.map(a=>countryCode(a.addressCountry)).filter(Boolean);
@@ -31,9 +31,15 @@ function businessCountry(business,url){
  const host=new URL(url).hostname;
  if(host.endsWith('.uk'))return {code:'GB',source:url,method:'Country domain'};
  if(host.endsWith('.us'))return {code:'US',source:url,method:'Country domain'};
+ // Only use a state plus ZIP in a contact/address section, not ordinary copy.
+ for(const m of html.matchAll(/<(address|footer)\b[^>]*>([\s\S]{1,100000}?)<\/\1\s*>/gi)){
+  const addressText=text(m[2]);
+  for(const match of addressText.matchAll(/,\s*([A-Z]{2})\s+(\d{5})(?:-\d{4})?\b/g))
+   if(states.has(match[1]))return {code:'US',source:url,method:'Published address'};
+ }
  return null;
 }
-export function extractPage(html,url){
+export function extractPage(html,url,{preferredCountry}={}){
  const fields=Object.fromEntries(names.map(k=>[k,{value:'',source:'',method:''}]));
  function add(k,v,method){v=text(v);if(v&&!fields[k].value)fields[k]={value:v.slice(0,500),source:url,method};}
  const nodes=[];function walk(x,depth=0){if(depth>15||!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(v=>walk(v,depth+1));return;}nodes.push(x);Object.values(x).forEach(v=>walk(v,depth+1));}
@@ -93,7 +99,7 @@ export function extractPage(html,url){
  const brandStem=s=>normalized(s).replace(/(?:contractors?|services|company|group|solutions)$/,'');
  const isBusinessName=s=>{const n=normalized(s),brand=normalized(bestName?.value||'');return !!brand&&(n===brand||brandStem(brand).length>=6&&brandStem(n)===brandStem(brand));};
  const business=businessCandidates.filter(x=>normalized(x.name)===normalized(bestName?.value||'')).sort((a,b)=>Number(sameDomain(b))-Number(sameDomain(a)))[0];
- const country=businessCountry(business,url);
+ const country=businessCountry(business,url,safe);
  const irrelevantService=s=>boilerplate(s)||/@|https?:\/\/|\bwww\.|\.(?:co\.uk|com|org|net)\b|(?:\+44|0)\s*(?:\d[\s().-]*){8,11}\b/i.test(s)||/^(?:our services|services|all services|home|about(?: us)?|contact(?: us)?|get in touch|view |read more|call |email |why choose|areas|local)|\b(?:gallery|cookie policy|privacy policy|terms and conditions|testimonials|reviews|copyright|social media|follow us)\b/i.test(s);
  if(business){
   add('coverage',list(business.areaServed||business.serviceArea).map(label).filter(Boolean).join(', '),'Business metadata');
@@ -134,7 +140,7 @@ export function extractPage(html,url){
  function rank(link){const u=new URL(link),p=u.pathname.toLowerCase().replace(/\/$/,'');if(/^\/services?$/.test(p))return 0;if(/^\/(?:about(?:-us)?|contact(?:-us)?|areas(?:-we-cover)?|coverage)$/.test(p))return 1;return 2+p.split('/').filter(Boolean).length;}
  const prose=[business?.description,meta.description,meta['og:description'],...lines.filter(l=>l.length>=45)].filter(x=>typeof x==='string'&&x.length&&!boilerplate(x));
  const excerpt=[...new Set(prose)].slice(0,45).join('\n').slice(0,6000);
- const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels:[...serviceLabels,fields.services.value,...Array.from(safe.matchAll(/<h[1-6]\b[^>]*>([\s\S]{1,500}?)<\/h[1-6]\s*>/gi),m=>text(m[1]))],url,country:country?.code});
+ const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels:[...serviceLabels,fields.services.value,...Array.from(safe.matchAll(/<h[1-6]\b[^>]*>([\s\S]{1,500}?)<\/h[1-6]\s*>/gi),m=>text(m[1]))],url,country:preferredCountry||country?.code});
  return {country,fields,nameScore:bestName?.score||0,knowledge,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
 }
 

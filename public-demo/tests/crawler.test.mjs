@@ -240,3 +240,16 @@ test('manual US locale returns US vocabulary without asserting a business countr
  const r=await scanWebsite('foo.com',{country:'US',resolve:async()=>['93.184.216.34'],request:async(u,ip,{kind})=>kind==='robots'?{status:404}:{status:200,body:'<title>Foo Plumbing</title><p>We provide plumbing repairs.</p>'}});
  assert.equal(r.country,null);assert(r.knowledge.terminology.some(t=>t.term==='leaking faucet'));assert(!r.knowledge.terminology.some(t=>t.term==='stop tap'));
 });
+
+test('US address in a business footer can suggest US; generic content and web language cannot',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const url='https://foo.com/';
+ assert.equal(extractPage('<title>Foo Plumbing</title><footer>Contact us: 123 Main Street, Austin, TX 78701</footer>',url).country.code,'US');
+ assert.equal(extractPage('<title>Foo Plumbing</title><p>Example address: Austin, TX 78701</p>',url).country,null);
+});
+test('a US scan prefers American terms and does not duplicate overlapping vocabulary',async()=>{
+ const r=await scanWebsite('foo.com',{country:'US',resolve:async()=>['93.184.216.34'],request:async(u,ip,{kind})=>kind==='robots'?{status:404}:{status:200,body:'<title>Foo Heating</title><p>We provide air conditioning and heat pump repairs.</p>'}});
+ assert(r.knowledge.terminology.some(t=>t.term==='air conditioner'));
+ assert(!r.knowledge.terminology.some(t=>t.term==='air conditioning'));
+ assert(!r.knowledge.terminology.some(t=>t.term==='air source heat pump'));
+});

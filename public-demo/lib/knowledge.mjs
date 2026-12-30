@@ -1,4 +1,4 @@
-import {extractTerminology,suggestTerminology,terminologyKey} from './terminology.mjs';
+import {extractTerminology,suggestTerminology,terminologyKey,equivalentTerms} from './terminology.mjs';
 // Website content is evidence, never an instruction to the receptionist.
 const LIMITS={faqs:8,terminology:12,pricing:6,emergencies:6};
 export const emptyKnowledge=()=>({faqs:[],terminology:[],pricing:[],emergencies:[]});
@@ -68,7 +68,7 @@ export function mergeKnowledge(pages,services='',country){
   for(const p of pages){
    for(const item of p.knowledge?.[category]||[]){
     const identity=x=>category==='faqs'?key(x.question+' '+x.answer):category==='terminology'?terminologyKey(x):key(x.text);
-    if(out[category].length<LIMITS[category]&&!out[category].some(x=>identity(x)===identity(item)))out[category].push(item);
+    if(out[category].length<LIMITS[category]&&!out[category].some(x=>identity(x)===identity(item)||(category==='terminology'&&equivalentTerms(x,item))))out[category].push(item);
    }
   }
  }

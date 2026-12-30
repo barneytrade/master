@@ -64,13 +64,19 @@ function item(e,source=null,evidence=''){
  return {term,aliases:aliases.filter(a=>cleanKey(a)!==cleanKey(term)).slice(0,3),meaning,example,question,source,evidence,kind:source?'website':'suggested'};
 }
 export const terminologyKey=entry=>cleanKey(entry.term);
+export function equivalentTerms(a,b){
+ const groups=[...entries,...usEntries];
+ const aliases=t=>new Set([t.term,...(t.aliases||[]),...groups.filter(e=>cleanKey(e[1])===cleanKey(t.term)).flatMap(e=>e[2])].map(cleanKey));
+ const aKeys=aliases(a);return [...aliases(b)].some(k=>aKeys.has(k));
+}
 export function extractTerminology(chunks,url,country){
  const usable=[...new Set(chunks.map(s=>String(s||'').trim()).filter(s=>s.length>=3&&s.length<=500&&!unrelated(s)))];
- const found=[];
+ const found=[],seenAliases=new Set();
  for(const e of (country==='US'?[...usEntries,...entries]:[...entries,...usEntries])){
   const patterns=e[2].map(rx);
   const evidence=usable.find(s=>patterns.some(p=>p.test(s)));
-  if(evidence&&!found.some(t=>cleanKey(t.term)===cleanKey(e[1]))){const at=Math.max(0,patterns.map(p=>evidence.search(p)).find(i=>i>=0)||0);const start=Math.max(0,at-65);found.push(item(e,url,(start?'…':'')+evidence.slice(start,start+250)+(evidence.length>start+250?'…':'')));}
+  const aliases=[e[1],...e[2]].map(cleanKey);
+  if(evidence&&!aliases.some(a=>seenAliases.has(a))){aliases.forEach(a=>seenAliases.add(a));const at=Math.max(0,patterns.map(p=>evidence.search(p)).find(i=>i>=0)||0);const start=Math.max(0,at-65);found.push(item(e,url,(start?'…':'')+evidence.slice(start,start+250)+(evidence.length>start+250?'…':'')));}
  }
  return found;
 }
@@ -94,11 +100,11 @@ export function suggestTerminology(services,existing=[],limit=12,country){
  const additions=Math.min(6,Math.max(0,limit-out.length));
  if(out.length>=6)return out;
  // Round-robin across trades instead of filling the list from one category.
- const candidates=groups.map(g=>(country==='US'?usEntries:entries).filter(e=>e[0]===g&&!seen.has(cleanKey(e[1]))));
+ const candidates=groups.map(g=>(country==='US'?usEntries:entries).filter(e=>e[0]===g&&!seen.has(cleanKey(e[1]))&&!out.some(t=>equivalentTerms(t,item(e)))));
  let added=0;
  for(let i=0;added<additions&&candidates.some(c=>c.length>i);i++){
   for(const c of candidates){
-   const e=c[i];if(!e||added>=additions||seen.has(cleanKey(e[1])))continue;
+   const e=c[i];if(!e||added>=additions||seen.has(cleanKey(e[1]))||out.some(t=>equivalentTerms(t,item(e))))continue;
    out.push(item(e));seen.add(cleanKey(e[1]));added++;
   }
  }
