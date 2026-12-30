@@ -52,7 +52,7 @@ export function extractPage(html,url){
  function rank(link){const u=new URL(link),p=u.pathname.toLowerCase().replace(/\/$/,'');if(/^\/services?$/.test(p))return 0;if(/^\/(?:about(?:-us)?|contact(?:-us)?|areas(?:-we-cover)?|coverage)$/.test(p))return 1;return 2+p.split('/').filter(Boolean).length;}
  const prose=[business?.description,meta.description,meta['og:description'],...lines.filter(l=>l.length>=45)].filter(x=>typeof x==='string'&&x.length&&!boilerplate(x));
  const excerpt=[...new Set(prose)].slice(0,45).join('\n').slice(0,6000);
- const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels,url});
+ const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels:[...serviceLabels,fields.services.value,...Array.from(safe.matchAll(/<h[1-6]\b[^>]*>([\s\S]{1,500}?)<\/h[1-6]\s*>/gi),m=>text(m[1]))],url});
  return {fields,knowledge,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
 }
 

@@ -192,5 +192,5 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
   catch{warnings.push('A related page could not be read.');}
  }
  const fields=Object.fromEntries(names.map(k=>[k,pages.map(p=>p.fields[k]).find(x=>x.value)||{value:'',source:'',method:''}]));
- return {url:first.url,fields,tone:suggestTone(pages),knowledge:mergeKnowledge(pages),pages:pages.map(({url})=>({url})),warnings};
+ return {url:first.url,fields,tone:suggestTone(pages),knowledge:mergeKnowledge(pages,fields.services.value),pages:pages.map(({url})=>({url})),warnings};
 }

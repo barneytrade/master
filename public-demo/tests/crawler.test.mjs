@@ -119,3 +119,21 @@ test('bounded attempts and max response knowledge counts',async()=>{
  const merged=mergeKnowledge(pages);
  assert.deepEqual(Object.values(merged).map(x=>x.length),[8,12,6,6]);
 });
+
+test('trade vocabulary joins aliases, explains terms and supplies natural enquiry examples',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const {mergeKnowledge}=await import('../lib/knowledge.mjs');
+ const source='https://foo.com/services';
+ const page=extractPage('<h2>Stopcock</h2><p>We replace stop taps and repair combi boilers.</p><p>We inspect fuse boards and consumer units.</p><p>Cookie policy mentions CCTV drain surveys.</p>',source);
+ const terms=page.knowledge.terminology;
+ const stop=terms.find(x=>x.term==='stop tap');
+ assert(stop.aliases.includes('stopcock'));assert.match(stop.meaning,/water supply/);
+ assert.match(stop.example,/stopcock/);assert.match(stop.question,/main stop tap/);
+ assert.equal(stop.source,source);assert.equal(stop.kind,'website');assert.match(stop.evidence,/stopcock|stop tap/i);
+ assert.equal(terms.filter(x=>x.term==='consumer unit').length,1);
+ assert(!terms.some(x=>x.term==='CCTV drain survey'));
+ const onlyHeating=mergeKnowledge([{knowledge:{terminology:[]}}],'Heating and boiler servicing').terminology;
+ assert(onlyHeating.length>0);assert(onlyHeating.every(x=>x.kind==='suggested'&&x.source===null));
+ assert(!onlyHeating.some(x=>x.term==='EICR'||x.term==='stop tap'));
+ assert.deepEqual(mergeKnowledge([],'Accountancy services').terminology,[]);
+});

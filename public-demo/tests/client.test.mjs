@@ -5,8 +5,8 @@ import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function mockClient(response){
- const element=(value='')=>({value,hidden:false,textContent:'',children:[],handlers:{},maxLength:5000,
-  addEventListener(name,handler){this.handlers[name]=handler;},
+ const element=(value='')=>({value,hidden:false,textContent:'',children:[],handlers:{},maxLength:5000,style:{},scrollHeight:150,offsetHeight:102,clientHeight:100,
+  addEventListener(name,handler){const previous=this.handlers[name];this.handlers[name]=previous?(...args)=>{previous(...args);return handler(...args);}:handler;},
   append(...children){this.children.push(...children);},
   replaceChildren(...children){this.children=children;},
   setAttribute(name,value){this[name]=value;}});
@@ -16,13 +16,14 @@ function mockClient(response){
  Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs'});
  fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
  const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
- const document={getElementById:id=>fields[id],querySelectorAll:()=>buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
+ const textareas=[...html.matchAll(/<textarea[^>]*id="([^"]+)"/g)].map(m=>fields[m[1]]);const details=Array.from({length:4},()=>element());
+ const document={getElementById:id=>fields[id],querySelectorAll:selector=>selector==='textarea'?textareas:selector==='details.knowledge-item'?details:buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
  const requests=[],openings=[];
  const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,window:{open:(...args)=>openings.push(args)},fetch:async(url,opts)=>{requests.push({url,body:JSON.parse(opts.body)});return typeof response==='function'?response(url,opts):{ok:true,json:async()=>response};}});
  vm.runInContext(script,context);
  const set=(id,value)=>{fields[id].value=value;fields[id].handlers.input?.();fields[id].handlers.change?.();};
  const click=id=>fields[id].handlers.click();
- return {fields,buttons,set,click,requests,openings};
+ return {fields,buttons,details,set,click,requests,openings};
 }
 test('scan loads editable knowledge and links, sample scenarios use data, reset clears findings',async()=>{
  const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Combi boiler servicing'},coverage:{value:'London'},hours:{value:''}},tone:{style:'warm',signals:['friendly','local']},pages:[{url:'https://foo.com/'}],knowledge:{
@@ -78,4 +79,35 @@ test('a chosen website is crawled directly; technical errors are not shown to th
  c.set('website','foo.co.uk/services');await c.click('scan');
  assert.equal(c.requests.length,2);
  assert.equal(c.fields['web-search'].hidden,true);
+});
+
+test('useful vocabulary includes definitions and synonyms; simulated conversation understands the term',async()=>{
+ const base={url:'https://foo.com/',fields:{},pages:[],knowledge:{terminology:[
+  {term:'stop tap',aliases:['stopcock'],meaning:'Valve controlling the water supply.',example:'I can’t turn my stopcock.',question:'Is it the main stop tap or a valve on a fitting?',source:'https://foo.com/services',kind:'website',evidence:'Stopcock repairs'},
+  {term:'toilet cistern',aliases:['flush valve'],meaning:'Toilet tank and mechanism.',source:null,kind:'suggested'}
+ ]}};
+ const c=mockClient(base);c.set('website','foo.com');await c.click('scan');
+ assert.match(c.fields['knowledge-terminology'].value,/stop tap \(stopcock\).*water supply/);
+ assert.match(c.fields['status-terminology'].textContent,/1 from your website; 1 general trade suggestion/);
+ assert.equal(c.fields['evidence-terminology'].children.length,1);
+ c.set('scenario','terminology');c.click('run');
+ assert.equal(c.fields.request.textContent,'I can’t turn my stopcock.');
+ assert.match(c.fields.question.textContent,/main stop tap/);
+ assert.match(c.fields['enquiry-service'].textContent,/stop tap/);
+ c.set('knowledge-terminology','Ball valve — water flow control');c.click('run');
+ assert.match(c.fields.request.textContent,/Ball valve/);
+ assert.doesNotMatch(c.fields.request.textContent,/water flow control|stopcock/);
+});
+
+test('answer boxes resize on input, scan and when expanding a knowledge section',async()=>{
+ const c=mockClient({url:'https://foo.com/',fields:{},pages:[],knowledge:{faqs:[{question:'A question?',answer:'A long answer.',source:'https://foo.com/faq'}]}});
+ const f=c.fields['knowledge-faqs'];f.scrollHeight=450;
+ c.set('knowledge-faqs','A long answer.');
+ assert.equal(f.style.height,'452px');
+ f.scrollHeight=650;c.set('website','foo.com');await c.click('scan');
+ assert.equal(f.style.height,'652px');
+ f.scrollHeight=900;c.details[0].handlers.toggle();
+ assert.equal(f.style.height,'902px');
+ assert.match(html,/grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(html,/overflow-x:clip/);
 });

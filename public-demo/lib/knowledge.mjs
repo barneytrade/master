@@ -1,3 +1,4 @@
+import {extractTerminology,suggestTerminology,terminologyKey} from './terminology.mjs';
 // Website content is evidence, never an instruction to the receptionist.
 const LIMITS={faqs:8,terminology:12,pricing:6,emergencies:6};
 export const emptyKnowledge=()=>({faqs:[],terminology:[],pricing:[],emergencies:[]});
@@ -8,9 +9,6 @@ const qualified=(s,min,max)=>s.length>=min&&s.length<=max&&!boilerplate(s);
 const key=s=>s.toLowerCase().replace(/\W+/g,' ').trim();
 const types=x=>Array.isArray(x?.['@type'])?x['@type']:[x?.['@type']];
 const arr=x=>Array.isArray(x)?x:x?[x]:[];
-const terms=[
- 'CCTV drain survey','drain jetting','high pressure jetting','blocked drain','stopcock','stop tap','ball valve','immersion heater','unvented cylinder','hot water cylinder','thermostatic radiator valve','TRV','combi boiler','system boiler','boiler service','power flushing','powerflush','central heating','Gas Safe','flue','consumer unit','fuse board','fuse box','EICR','RCD','RCBO','ring main','earth bonding','rewiring','PAT testing','socket replacement','electrical fault finding','flat roof','roof flashing','fascia','soffit','guttering','gutter clearance','roof tiles','roof membrane','damp proofing','DPC','plaster skimming','skimming','mist coat','uPVC','lock cylinder','multipoint lock','mortice lock','fence panel','patio laying','garden clearance','stump grinding','pruning','screed','grouting','tiling','air source heat pump','heat pump','air conditioning','refrigerant','call-out','callout','out-of-hours'
-];
 const pricingTopic=/(?:\b(?:call[- ]?out|hourly|fixed[- ]price|minimum charge|minimum booking|labour|labor|materials|VAT|payment|deposit|quot(?:e|es|ation|ations)|rates?|charges?|fees?|pricing|prices?|costs?)\b|£\s*\d)/i;
 const pricingClaim=/(?:£\s*\d|\b(?:no|free|fixed|agreed|upfront|transparent|inclusive|exclusive|included|excluding|including|subject to|from|minimum|per hour|per visit|charged|charge|quoted|quote|estimate|payable|deposit|payment|VAT|after hours|out of hours|weekend)\b)/i;
 const emergencyTopic=/\b(?:emergenc(?:y|ies)|urgent|out[- ]of[- ]hours|after[- ]hours|24\s*\/\s*7|24[- ]hours?|weekends?)\b/i;
@@ -33,7 +31,7 @@ export function extractKnowledge({nodes=[],html='',lines=[],serviceLabels=[],url
    for(const a of arr(q.acceptedAnswer))if(types(a).includes('Answer'))faq(q.name||q.text,a.text);
   }
   if(types(n).includes('DefinedTerm')){
-   const term=clean(n.name);if(qualified(term,2,90))addUnique(out,'terminology',{term,source:url},x=>key(x.term));
+   const term=clean(n.name),meaning=clean(n.description);if(qualified(term,2,90)&&qualified(meaning,5,220))addUnique(out,'terminology',{term,meaning,aliases:[],source:url,evidence:meaning,kind:'website'},terminologyKey);
   }
  }
  // Common static FAQ formats. Limit each captured answer and preserve full wording.
@@ -57,25 +55,23 @@ export function extractKnowledge({nodes=[],html='',lines=[],serviceLabels=[],url
   if(emergencyTopic.test(s)&&emergencyClaim.test(s)&&preciseClaim.test(s))
    addUnique(out,'emergencies',{text:s,source:url},x=>key(x.text));
  }
- // A term is a transcription of actual website wording, not a generated definition.
- const corpus=[...serviceLabels,...lines,...out.faqs.flatMap(f=>[f.question,f.answer])].map(clean).filter(s=>qualified(s,2,500)).join('\n').slice(0,120000);
- for(const term of terms){
-  const escaped=term.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&');
-  const match=corpus.match(new RegExp('\\b'+escaped+'(?:es|s)?\\b','i'));
-  if(match)addUnique(out,'terminology',{term:match[0],source:url},x=>key(x.term));
- }
+ // Recognise specialist terms and aliases in real source wording.
+ // Enrichment is generic vocabulary, never a claim about service or policy.
+ const chunks=[...serviceLabels,...lines,...out.faqs.flatMap(f=>[f.question,f.answer])].map(clean).filter(s=>qualified(s,2,500));
+ for(const item of extractTerminology(chunks,url))addUnique(out,'terminology',item,terminologyKey);
  return out;
 }
 
-export function mergeKnowledge(pages){
+export function mergeKnowledge(pages,services=''){
  const out=emptyKnowledge();
  for(const category of Object.keys(out)){
   for(const p of pages){
    for(const item of p.knowledge?.[category]||[]){
-    const identity=x=>category==='faqs'?key(x.question+' '+x.answer):category==='terminology'?key(x.term):key(x.text);
+    const identity=x=>category==='faqs'?key(x.question+' '+x.answer):category==='terminology'?terminologyKey(x):key(x.text);
     if(out[category].length<LIMITS[category]&&!out[category].some(x=>identity(x)===identity(item)))out[category].push(item);
    }
   }
  }
+ out.terminology=suggestTerminology(services,out.terminology,LIMITS.terminology);
  return out;
 }
