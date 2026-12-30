@@ -7,7 +7,7 @@ import {mergeKnowledge} from './knowledge.mjs';
 
 const resolver=new Resolver({timeout:1500,tries:1});
 const USER_AGENT='TradeRelayPreview/1.0';
-const MAX_PAGE=600_000, MAX_ROBOTS=64_000, MAX_SCAN_MS=14_000, MAX_PAGES=5, MAX_CONNECTIONS=12;
+const MAX_PAGE=2_000_000, MAX_ROBOTS=64_000, MAX_SCAN_MS=14_000, MAX_PAGES=5, MAX_CONNECTIONS=12;
 const REDIRECTS=new Set([301,302,303,307,308]);
 const names=['name','services','coverage','hours'];
 export function publicIPv4(ip){
@@ -208,5 +208,7 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
   catch{warnings.push('A related page could not be read.');}
  }
  const fields=Object.fromEntries(names.map(k=>[k,pages.map(p=>p.fields[k]).find(x=>x.value)||{value:'',source:'',method:''}]));
+ const bestName=pages.filter(p=>p.fields.name.value).sort((a,b)=>b.nameScore-a.nameScore)[0];
+ if(bestName)fields.name=bestName.fields.name;
  return {url:first.url,fields,tone:suggestTone(pages),knowledge:mergeKnowledge(pages,fields.services.value),pages:pages.map(({url})=>({url})),warnings};
 }

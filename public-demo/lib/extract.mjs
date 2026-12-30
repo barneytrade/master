@@ -16,12 +16,6 @@ export function extractPage(html,url){
  function add(k,v,method){v=text(v);if(v&&!fields[k].value)fields[k]={value:v.slice(0,500),source:url,method};}
  const nodes=[];function walk(x,depth=0){if(depth>15||!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(v=>walk(v,depth+1));return;}nodes.push(x);Object.values(x).forEach(v=>walk(v,depth+1));}
  for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)){try{walk(JSON.parse(m[1]));}catch{}}
- const business=nodes.find(x=>list(x['@type']).some(t=>/^(LocalBusiness|Plumber|Electrician|HVACBusiness|HomeAndConstructionBusiness|GeneralContractor|ProfessionalService|Organization|Corporation|RoofingContractor|Locksmith|Store)$/.test(t)));
- if(business){
- add('name',business.name,'Business metadata');add('coverage',list(business.areaServed||business.serviceArea).map(label).filter(Boolean).join(', '),'Business metadata');
- const offers=list(business.hasOfferCatalog?.itemListElement||business.makesOffer).flatMap(x=>list(x.itemOffered||x.itemListElement||x)).map(x=>label(x.itemOffered||x)).filter(Boolean);add('services',offers.join(', '),'Business metadata');
- const hours=list(business.openingHours).join('; ')||list(business.openingHoursSpecification).map(x=>{const days=list(x.dayOfWeek).map(d=>String(d).split('/').pop()).join(', ');return days&&x.opens&&x.closes?`${days}: ${x.opens}–${x.closes}`:'';}).filter(Boolean).join('; ');add('hours',hours,'Business metadata');
- }
  const safe=html.replace(/<(script|style|noscript|svg)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
  const boilerplate=s=>/\b(cookie(?:s| policy| consent)?|personalised advertising|personalized advertising|advertising suppliers|privacy policy|consent preferences|tracking technologies|marketing emails|personal data|analytics|unsubscribe)\b/i.test(s);
  const trade=/\b(plumb\w*|heating|electric\w*|boiler\w*|drain\w*|bathroom\w*|roof\w*|decorat\w*|paint\w*|garden\w*|landscap\w*|carpent\w*|locksmith\w*|building|handyman|gas|tiling|flooring|maintenance|appliance\w*|air conditioning|air source heat pump\w*|heat pump\w*|underfloor|renewable\w*|radiator\w*|leak\w*|burst pipes?|solar|thermostat\w*|oil boilers?|power flushing|repair\w*|install\w*)\b/i;
@@ -31,16 +25,61 @@ export function extractPage(html,url){
   const key=(attrs.property||attrs.name||'').toLowerCase();if(key&&attrs.content&&!meta[key])meta[key]=text(attrs.content);
  }
  const title=text(safe.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
- const titleParts=title.split(/\s+(?:\||–|—|-)\s+/).filter(Boolean);
- const siteName=(meta['og:site_name']||'').split(/\s+(?:\||–|—|-)\s+/)[0];
- // A service-area landing page often has its SEO headline first and brand last.
+ const splitTitle=value=>String(value||'').split(/\s+(?:\||–|—|-)\s+|\s*\|\s*/).map(x=>x.trim()).filter(Boolean);
+ const titleParts=splitTitle(title);
  const compact=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const hostBrand=new URL(url).hostname.replace(/^www\./,'').split('.')[0];
- const domainMatch=hostBrand.length>=5?titleParts.find(p=>compact(p)===compact(hostBrand)):null;
- add('name',siteName||domainMatch||titleParts[0]||title,'Website title');
+ const host=new URL(url).hostname.replace(/^www\./,'');
+ const hostBrand=host.split('.')[0];
+ const normalized=s=>compact(s).replace(/(?:limited|ltd|plc)$/,'');
+ const domainMatch=s=>{
+  const n=normalized(s),h=normalized(hostBrand);
+  return n.length>=5&&h.length>=5&&(n===h||n.length>=8&&h.length>=8&&(n.startsWith(h)&&h.length/n.length>=.75||h.startsWith(n)&&n.length/h.length>=.75));
+ };
+ const plausibleName=s=>s.length>=2&&s.length<=110&&!boilerplate(s)&&!/(?:@|https?:\/\/|\bwww\.|\.(?:co\.uk|com|org|net|uk)\b)/i.test(s)&&!/^(?:home(?:page)?|welcome|about(?: us)?|contact(?: us)?|services|our services|untitled|website|logo|menu|loading)$/i.test(s);
+ const types=x=>list(x['@type']).map(t=>String(t).split(/[\/#]/).pop());
+ const businessTypes=/^(LocalBusiness|Plumber|Electrician|HVACBusiness|HomeAndConstructionBusiness|GeneralContractor|ProfessionalService|Organization|Corporation|RoofingContractor|Locksmith|Store)$/;
+ const urlHost=v=>{try{return new URL(v,url).hostname.replace(/^www\./,'')}catch{return ''}};
+ // Ignore referenced accreditors, suppliers and other external organisations.
+ // A same-domain URL or matching domain brand is stronger than generic SEO text.
+ const businessCandidates=nodes.filter(x=>types(x).some(t=>businessTypes.test(t))&&typeof x.name==='string').filter(x=>{
+  const refs=[x.url,x['@id']].filter(v=>typeof v==='string'&&/^https?:\/\//i.test(v));
+  return !refs.length||refs.some(v=>urlHost(v)===host);
+ });
+ const sameDomain=x=>[x.url,x['@id']].some(v=>typeof v==='string'&&/^https?:\/\//i.test(v)&&urlHost(v)===host);
+ const candidates=[];
+ function offerName(value,score,method){
+  value=text(value);
+  if(!plausibleName(value))return;
+  const headline=/^(?:local\s+)?(?:plumbers?|electricians?|gas engineers?|roofers?|locksmiths?|pest control|drainage|painters?|decorators?|carpenters?|builders?|gardeners?|landscapers?|air conditioning)\s+(?:in\s+)?[a-z]/i.test(value);
+  // A generic keyword/location title can exactly match an SEO domain without being the trading name.
+  if(headline&&method!=='Business metadata')score-=25;
+  else if(domainMatch(value))score+=100;
+  candidates.push({value,score,method});
+ }
+ for(const x of businessCandidates)offerName(x.name,sameDomain(x)?115:types(x).some(t=>!/^(Organization|Corporation)$/.test(t))?58:46,'Business metadata');
+ for(const x of splitTitle(meta['og:site_name']))offerName(x,75,'Website title');
+ for(const x of splitTitle(meta['application-name']))offerName(x,70,'Website title');
+ titleParts.forEach((x,i)=>offerName(x,i===0?40:35,'Website title'));
+ splitTitle(meta['og:title']).forEach((x,i)=>offerName(x,i===0?39:34,'Website title'));
+ // Logo alt text is useful only when it corroborates the site's domain.
+ for(const m of safe.matchAll(/<img\b[^>]*\balt\s*=\s*["']([^"']{2,140})["'][^>]*>/gi)){
+  const alt=text(m[1]).replace(/\s+logo$/i,'');
+  if(domainMatch(alt))offerName(alt,50,'Website logo');
+ }
+ const bestName=candidates.sort((a,b)=>b.score-a.score)[0];
+ if(bestName)add('name',bestName.value,bestName.method);
+ const business=businessCandidates.filter(x=>normalized(x.name)===normalized(bestName?.value||'')).sort((a,b)=>Number(sameDomain(b))-Number(sameDomain(a)))[0];
+ const irrelevantService=s=>boilerplate(s)||/@|https?:\/\/|\bwww\.|\.(?:co\.uk|com|org|net)\b|(?:\+44|0)\s*(?:\d[\s().-]*){8,11}\b/i.test(s)||/^(?:our services|services|all services|home|about(?: us)?|contact(?: us)?|get in touch|view |read more|call |email |why choose|areas|local)|\b(?:gallery|cookie policy|privacy policy|terms and conditions|testimonials|reviews|copyright|social media|follow us)\b/i.test(s);
+ if(business){
+  add('coverage',list(business.areaServed||business.serviceArea).map(label).filter(Boolean).join(', '),'Business metadata');
+  const offers=list(business.hasOfferCatalog?.itemListElement||business.makesOffer).flatMap(x=>list(x.itemOffered||x.itemListElement||x)).map(x=>text(label(x.itemOffered||x))).filter(v=>v&&!irrelevantService(v)&&normalized(v)!==normalized(bestName?.value||''));
+  add('services',offers.join(', '),'Business metadata');
+  const hours=list(business.openingHours).join('; ')||list(business.openingHoursSpecification).map(x=>{const days=list(x.dayOfWeek).map(d=>String(d).split('/').pop()).join(', ');return days&&x.opens&&x.closes?`${days}: ${x.opens}–${x.closes}`:'';}).filter(Boolean).join('; ');
+  add('hours',hours,'Business metadata');
+ }
  const lines=safe.replace(/<(?:br\b[^>]*|\/(?:p|div|li|h[1-6]|section|tr))>/gi,'\n').split('\n').map(text).filter(x=>x.length>12&&x.length<=500&&!boilerplate(x));
  const links=[], serviceLabels=[];
- const validService=caption=>caption.length>=3&&caption.length<=105&&trade.test(caption)&&!boilerplate(caption)&&compact(caption)!==compact(fields.name.value)&&!/(?:^our services$|^services$|^get in touch|^contact|^about|^local|^home|^areas|^view |^read more|^call |^why choose)/i.test(caption);
+ const validService=caption=>caption.length>=3&&caption.length<=105&&trade.test(caption)&&!irrelevantService(caption)&&normalized(caption)!==normalized(fields.name.value);
  const servicePath=/\/(?:services?|plumbing|heating|boilers?|boiler[-_][\w-]+|drain[\w-]*|renewables?|heat[-_]pump[\w-]*|underfloor[\w-]*|power[-_]flush[\w-]*|smart[-_]thermostat[\w-]*|bathroom[\w-]*|oil[-_]boiler[\w-]*|emergency[\w-]*|air[-_]conditioning[\w-]*|electrical[\w-]*|radiator[\w-]*|renewable[\w-]*|solar[\w-]*)(?:\/|$)/i;
  // List items identify concrete work on service-area pages; menus often link via
  // dedicated service slugs instead of a /services/ parent.
@@ -55,7 +94,7 @@ export function extractPage(html,url){
   }catch{}
  }
  const titled=titleParts.slice(1).find(p=>validService(p));
- const desc=[meta.description,meta['og:description'],...lines].find(x=>x&&x.length<=300&&!boilerplate(x)&&/\b(we (?:offer|provide|specialise|specialize)|our services|(?:boiler|tap|drain|roof|heating|electrical|plumbing) (?:repair|installation|servic))\b/i.test(x)&&trade.test(x));
+ const desc=[meta.description,meta['og:description'],...lines].find(x=>x&&x.length<=300&&!irrelevantService(x)&&/\b(we (?:offer|provide|specialise|specialize)|our services|(?:boiler|tap|drain|roof|heating|electrical|plumbing) (?:repair|installation|servic))\b/i.test(x)&&trade.test(x));
  const distinctServices=[...new Map(serviceLabels.map(v=>[compact(v),v])).values()];
  const explicit=[...new Set([...(titled?[titled]:[]),...distinctServices])].slice(0,10).join(', ');
  add('services',explicit||desc,'Website service descriptions');
@@ -71,6 +110,6 @@ export function extractPage(html,url){
  const prose=[business?.description,meta.description,meta['og:description'],...lines.filter(l=>l.length>=45)].filter(x=>typeof x==='string'&&x.length&&!boilerplate(x));
  const excerpt=[...new Set(prose)].slice(0,45).join('\n').slice(0,6000);
  const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels:[...serviceLabels,fields.services.value,...Array.from(safe.matchAll(/<h[1-6]\b[^>]*>([\s\S]{1,500}?)<\/h[1-6]\s*>/gi),m=>text(m[1]))],url});
- return {fields,knowledge,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
+ return {fields,nameScore:bestName?.score||0,knowledge,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
 }
 

@@ -160,3 +160,60 @@ test('service-area landing pages use the business name rather than location head
  assert.equal(page.fields.coverage.value,'Anytown and the surrounding areas');
  assert.equal(extractPage('<title>Example</title><h2>Areas We Serve</h2>','https://foo.co.uk/').fields.coverage.value,'');
 });
+
+test('large trade websites up to two megabytes remain readable while robots stays capped',async()=>{
+ const html='<title>Example Plumbing</title><script>'+ 'x'.repeat(1_300_000)+'</script><p>We provide plumbing repairs.</p>';
+ const out=await scanWebsite('exampleplumbing.co.uk',{resolve:async()=>['93.184.216.34'],request:async(_u,_ip,{kind,maxBytes})=>{
+  if(kind==='robots'){assert.equal(maxBytes,64_000);return{status:404};}
+  if(Buffer.byteLength(html)>maxBytes)throw Error('This page is too large to read.');
+  return{status:200,body:html};
+ }});
+ assert.equal(out.fields.name.value,'Example Plumbing');
+});
+
+test('a page title branded with the domain wins over a generic location headline',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const result=extractPage('<meta property="og:site_name" content="Plumber Belfast"><title>Plumber Belfast | Gas Engineer | Just Heat NI</title>','https://justheatni.co.uk/');
+ assert.equal(result.fields.name.value,'Just Heat NI');
+});
+
+test('third-party accreditation metadata does not supply business identity or services',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const result=extractPage('<title>Domestic &amp; Commercial Pest Control Cardiff | Capital Pest Control</title><script type="application/ld+json">'+JSON.stringify({"@graph":[{"@type":"Organization",name:"National Pest Technicians Association",url:"https://trade-association.co.uk",areaServed:"UK",makesOffer:[{itemOffered:{name:"Trade membership"}}]},{"@type":"LocalBusiness",name:"Capital Pest Control",url:"https://capitalpestcontrol.co.uk/"}]})+'</script>','https://capitalpestcontrol.co.uk/');
+ assert.equal(result.fields.name.value,'Capital Pest Control');
+ assert.equal(result.fields.coverage.value,'');
+ assert(!result.fields.services.value.includes('Trade membership'));
+});
+
+test('a later strong business identity replaces a weak page title',async()=>{
+ const result=await scanWebsite('justheatni.co.uk/plumbing/',{resolve:async()=>['93.184.216.34'],request:async(u,_ip,{kind})=>{
+  if(kind==='robots')return{status:404};
+  if(u.pathname==='/plumbing/')return{status:200,body:'<title>Plumber Belfast</title><a href="/about/">About us</a>'};
+  return{status:200,body:'<title>About us | Just Heat NI</title>'};
+ }});
+ assert.equal(result.fields.name.value,'Just Heat NI');
+ assert.equal(result.fields.name.source,'https://justheatni.co.uk/about/');
+});
+
+test('contact addresses and navigation are excluded from service extraction',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const result=extractPage('<title>MPS Electrical Contractors Ltd</title><ul><li>info@mps-electrical.com</li><li><a href="/electrical/">Electrical Gallery</a></li><li>Electrical fault finding</li><li>EV charger installation</li><li>Call 01234 567890 for electrical services</li></ul>','https://electrician-leeds.com/');
+ assert.match(result.fields.services.value,/Electrical fault finding/);
+ assert.match(result.fields.services.value,/EV charger installation/);
+ assert(!result.fields.services.value.includes('@'));
+ assert(!result.fields.services.value.includes('Gallery'));
+ assert(!result.fields.services.value.includes('01234'));
+});
+test('structured contact-only service values do not override actual service descriptions',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const result=extractPage('<title>Example Electrical</title><script type="application/ld+json">'+JSON.stringify({"@type":"Electrician",name:"Example Electrical",hasOfferCatalog:{itemListElement:[{itemOffered:{name:"info@exampleelectrical.co.uk"}}]}})+'</script><p>We provide electrical repairs and installations.</p>','https://exampleelectrical.co.uk/');
+ assert.match(result.fields.services.value,/electrical repairs/);
+ assert(!result.fields.services.value.includes('@'));
+});
+
+test('a keyword-only domain does not override a corroborated trading name',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const result=extractPage('<meta property="og:site_name" content="Electrician Leeds"><title>Electrician Leeds | MPS Electrical Contractors Ltd</title><script type="application/ld+json">'+JSON.stringify({"@type":"Electrician",name:"MPS Electrical Contractors Ltd",url:"https://www.electrician-leeds.com/"})+'</script><ul><li>MPS Electrical Contractors Ltd</li><li>Electrical fault finding</li><li>info@mps-electrical.com</li></ul>','https://www.electrician-leeds.com/');
+ assert.equal(result.fields.name.value,'MPS Electrical Contractors Ltd');
+ assert.equal(result.fields.services.value,'Electrical fault finding');
+});
