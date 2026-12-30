@@ -33,6 +33,29 @@ const entries=[
  ['hvac','air source heat pump',['air source heat pump','heat pump'],'A system transferring heat from outside air to heat a property.','Our heat pump is running but the house isn’t getting warm.','When did that start, and do you know the make or model?'],
  ['hvac','air conditioning',['air conditioning','air con','AC unit'],'Equipment that controls indoor air temperature.','Our air con isn’t cooling the office properly.','Which rooms or units are affected and when did the issue start?'],
 ];
+// US vocabulary is separate from UK suggestions. Actual source terms are retained.
+const usEntries=[
+ ['plumbing','water shutoff valve',['water shutoff valve','shutoff valve','main shutoff','water shutoff'],'Valve controlling the water supply.','I can’t turn my main shutoff valve.','Is it the main water shutoff or a valve at one fixture?'],
+ ['plumbing','leaking faucet',['leaking faucet','dripping faucet','faucet leak','faucet'],'A faucet leaking when it should be off.','My kitchen faucet keeps dripping.','Is the water dripping from the spout or leaking around the base?'],
+ ['plumbing','toilet tank',['toilet tank','flush valve','toilet flush'],'Tank and flushing mechanism of a toilet.','My toilet keeps running after I flush it.','Is water continuing to run into the bowl?'],
+ ['plumbing','water heater',['water heater','tankless water heater','hot water heater'],'Equipment that heats water for a building.','My water heater isn’t working.','Is there no hot water, or is there a leak?'],
+ ['plumbing','sump pump',['sump pump','basement pump'],'A pump used to move collected water away from a low area.','My basement sump pump isn’t working.','When did it stop working, and is water collecting now?'],
+ ['drainage','clogged drain',['clogged drain','drain clog','slow drain'],'A drain that is not carrying water away properly.','My kitchen drain keeps backing up.','Is it happening at one drain or several?'],
+ ['drainage','sewer line',['sewer line','main sewer','sewer lateral'],'Pipe carrying wastewater away from a building.','I think there’s a problem with my sewer line.','What symptoms are you noticing, and when did they start?'],
+ ['drainage','hydro jetting',['hydro jetting','hydro-jetting','sewer jetting'],'Clearing pipes using pressurized water.','Someone recommended hydro jetting.','Where is the affected drain, and how often has it clogged?'],
+ ['electrical','breaker panel',['breaker panel','electrical panel','circuit breaker'],'Panel distributing electricity to circuits.','A breaker keeps tripping in my panel.','Which area is affected, and is there any immediate danger?'],
+ ['electrical','GFCI outlet',['GFCI','GFCI outlet','ground fault circuit interrupter'],'An outlet or device that protects against certain electrical faults.','My GFCI outlet keeps tripping.','Which outlet is affected and when did it start?'],
+ ['electrical','electrical outlet',['electrical outlet','wall outlet','power outlet'],'Connection point for electrical equipment.','One of my wall outlets stopped working.','Is it one outlet or several, and is there any immediate danger?'],
+ ['hvac','furnace',['furnace','gas furnace'],'Equipment that heats indoor air.','My furnace isn’t heating the house.','When did the issue start, and do you know the make or model?'],
+ ['hvac','air conditioner',['air conditioner','central air','AC unit','air conditioning','A/C'],'Equipment that cools indoor air.','My AC isn’t cooling the house.','Which areas are affected, and when did the problem start?'],
+ ['hvac','heat pump',['heat pump','air source heat pump'],'Equipment that transfers heat to heat or cool a building.','My heat pump isn’t keeping the house comfortable.','Is it a heating or cooling issue, and when did it start?'],
+ ['roofing','roof flashing',['roof flashing','flashing around the chimney'],'Weatherproof material covering roof joints.','The flashing around my chimney looks loose.','Have you noticed any leaks indoors?'],
+ ['roofing','gutter',['gutter','gutter repair','downspout'],'Channels and pipes carrying rainwater away from a roof.','My gutters are overflowing.','Is the overflow in one spot or along the whole gutter?'],
+ ['decorating','drywall',['drywall','sheetrock','drywall repair'],'Board used for interior walls and ceilings.','I need some damaged drywall repaired.','Which rooms are affected and how extensive is the damage?'],
+ ['garden','yard cleanup',['yard cleanup','yard clean up','yard cleaning'],'Removing unwanted outdoor debris and growth.','I’d like some help cleaning up my yard.','How big is the area and what needs removing?'],
+ ['garden','patio installation',['patio installation','paver patio','pavers'],'Installing a paved outdoor surface.','I’d like a new paver patio.','What is the approximate size of the area?'],
+ ['locksmith','lock cylinder',['lock cylinder','cylinder lock'],'The key-operated part of many locks.','My key won’t turn in the lock.','Is it an exterior door, and can you currently get in?']
+];
 const cleanKey=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const rx=s=>new RegExp('(?:^|[^a-z0-9])'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[- ]+/g,'[-\\s]+')+'(?:s|es)?(?=$|[^a-z0-9])','i');
 const unrelated=s=>/\b(cookies?|privacy policy|terms and conditions|marketing|personal data|advertising|unsubscribe)\b/i.test(s);
@@ -41,37 +64,37 @@ function item(e,source=null,evidence=''){
  return {term,aliases:aliases.filter(a=>cleanKey(a)!==cleanKey(term)).slice(0,3),meaning,example,question,source,evidence,kind:source?'website':'suggested'};
 }
 export const terminologyKey=entry=>cleanKey(entry.term);
-export function extractTerminology(chunks,url){
+export function extractTerminology(chunks,url,country){
  const usable=[...new Set(chunks.map(s=>String(s||'').trim()).filter(s=>s.length>=3&&s.length<=500&&!unrelated(s)))];
  const found=[];
- for(const e of entries){
+ for(const e of (country==='US'?[...usEntries,...entries]:[...entries,...usEntries])){
   const patterns=e[2].map(rx);
   const evidence=usable.find(s=>patterns.some(p=>p.test(s)));
-  if(evidence){const at=Math.max(0,patterns.map(p=>evidence.search(p)).find(i=>i>=0)||0);const start=Math.max(0,at-65);found.push(item(e,url,(start?'…':'')+evidence.slice(start,start+250)+(evidence.length>start+250?'…':'')));}
+  if(evidence&&!found.some(t=>cleanKey(t.term)===cleanKey(e[1]))){const at=Math.max(0,patterns.map(p=>evidence.search(p)).find(i=>i>=0)||0);const start=Math.max(0,at-65);found.push(item(e,url,(start?'…':'')+evidence.slice(start,start+250)+(evidence.length>start+250?'…':'')));}
  }
  return found;
 }
 const trades=[
- ['plumbing',/\b(plumb\w*|tap\w*|toilet\w*|bathroom\w*)\b/i],
+ ['plumbing',/\b(plumb\w*|tap\w*|toilet\w*|bathroom\w*|faucet\w*|water heater\w*)\b/i],
  ['heating',/\b(heating|boiler\w*|radiator\w*|gas engineer)\b/i],
  ['drainage',/\b(drain\w*|sewer\w*)\b/i],
  ['electrical',/\b(electric\w*|rewir\w*|EICR)\b/i],
  ['roofing',/\b(roof\w*|gutter\w*|fascia\w*|soffit\w*)\b/i],
  ['decorating',/\b(decorat\w*|paint\w*|plaster\w*)\b/i],
  ['locksmith',/\b(locksmith\w*|lock repair\w*)\b/i],
- ['garden',/\b(garden\w*|landscap\w*|tree surgery|paving|patio\w*)\b/i],
- ['hvac',/\b(air conditioning|air con|heat pump\w*)\b/i]
+ ['garden',/\b(garden\w*|yard\w*|lawn\w*|landscap\w*|tree surgery|paving|patio\w*)\b/i],
+ ['hvac',/\b(air conditioning|air con|heat pump\w*|hvac|furnace\w*|cooling)\b/i]
 ];
 // Suggest a few common terms for the stated trade if the site is sparse,
 // without attributing these suggestions to a page or claiming the business offers them.
-export function suggestTerminology(services,existing=[],limit=12){
+export function suggestTerminology(services,existing=[],limit=12,country){
  const out=[...existing].slice(0,limit);
- const groups=trades.filter(([,re])=>re.test(services||'')).map(([group])=>group);
+ const groups=[...new Set(trades.filter(([,re])=>re.test(services||'')).map(([group])=>country==='US'&&group==='heating'?'hvac':group))];
  const seen=new Set(out.map(terminologyKey));
  const additions=Math.min(6,Math.max(0,limit-out.length));
  if(out.length>=6)return out;
  // Round-robin across trades instead of filling the list from one category.
- const candidates=groups.map(g=>entries.filter(e=>e[0]===g&&!seen.has(cleanKey(e[1]))));
+ const candidates=groups.map(g=>(country==='US'?usEntries:entries).filter(e=>e[0]===g&&!seen.has(cleanKey(e[1]))));
  let added=0;
  for(let i=0;added<additions&&candidates.some(c=>c.length>i);i++){
   for(const c of candidates){

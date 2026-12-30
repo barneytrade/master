@@ -9,8 +9,8 @@ const qualified=(s,min,max)=>s.length>=min&&s.length<=max&&!boilerplate(s);
 const key=s=>s.toLowerCase().replace(/\W+/g,' ').trim();
 const types=x=>Array.isArray(x?.['@type'])?x['@type']:[x?.['@type']];
 const arr=x=>Array.isArray(x)?x:x?[x]:[];
-const pricingTopic=/(?:\b(?:call[- ]?out|hourly|fixed[- ]price|minimum charge|minimum booking|labour|labor|materials|VAT|payment|deposit|quot(?:e|es|ation|ations)|rates?|charges?|fees?|pricing|prices?|costs?)\b|£\s*\d)/i;
-const pricingClaim=/(?:£\s*\d|\b(?:no|free|fixed|agreed|upfront|transparent|inclusive|exclusive|included|excluding|including|subject to|from|minimum|per hour|per visit|charged|charge|quoted|quote|estimate|payable|deposit|payment|VAT|after hours|out of hours|weekend)\b)/i;
+const pricingTopic=/(?:\b(?:call[- ]?out|service call|sales tax|hourly|fixed[- ]price|minimum charge|minimum booking|labour|labor|materials|VAT|payment|deposit|quot(?:e|es|ation|ations)|rates?|charges?|fees?|pricing|prices?|costs?)\b|[$£]\s*\d)/i;
+const pricingClaim=/(?:[$£]\s*\d|\b(?:no|free|fixed|agreed|upfront|transparent|inclusive|exclusive|included|excluding|including|subject to|from|minimum|per hour|per visit|charged|charge|quoted|quote|estimate|payable|deposit|payment|sales tax|VAT|after hours|out of hours|weekend)\b)/i;
 const emergencyTopic=/\b(?:emergenc(?:y|ies)|urgent|out[- ]of[- ]hours|after[- ]hours|24\s*\/\s*7|24[- ]hours?|weekends?)\b/i;
 const emergencyClaim=/\b(?:we|our|us|team|engineers?|plumbers?|electricians?|service|available|availability|respond|response|contact|call|operate|closed|open|not|cannot|can't|don't|do not|only)\b/i;
 const preciseClaim=/\b(?:available|availability|offer|provide|operate|respond|response|call|contact|open|closed|within|attend|attendance|only|not|cannot|can't|do not|don't|24\s*\/\s*7|24[- ]hours?)\b/i;
@@ -20,7 +20,7 @@ function addUnique(out,category,item,identity){
  out[category].push(item);
 }
 
-export function extractKnowledge({nodes=[],html='',lines=[],serviceLabels=[],url}){
+export function extractKnowledge({nodes=[],html='',lines=[],serviceLabels=[],url,country}){
  const out=emptyKnowledge();
  const faq=(q,a)=>{q=clean(q);a=clean(a);if(!qualified(q,8,160)||!qualified(a,5,350))return;
   addUnique(out,'faqs',{question:q,answer:a,source:url},x=>key(x.question+' '+x.answer));};
@@ -50,7 +50,7 @@ export function extractKnowledge({nodes=[],html='',lines=[],serviceLabels=[],url
  for(const s of sentences){
   // Reject bare service headings and question-only text.
   if(s.endsWith('?')||!(/\s/.test(s)))continue;
-  if(pricingTopic.test(s)&&pricingClaim.test(s)&&(/\b(?:we|our|you|charged|payable|per|including|excluding|from|quote|minimum|no|free|VAT|included)\b/i.test(s)||/£\s*\d/.test(s)))
+  if(pricingTopic.test(s)&&pricingClaim.test(s)&&(/\b(?:we|our|you|charged|payable|per|including|excluding|from|quote|minimum|no|free|sales tax|VAT|included)\b/i.test(s)||/[$£]\s*\d/.test(s)))
    addUnique(out,'pricing',{text:s,source:url},x=>key(x.text));
   if(emergencyTopic.test(s)&&emergencyClaim.test(s)&&preciseClaim.test(s))
    addUnique(out,'emergencies',{text:s,source:url},x=>key(x.text));
@@ -58,11 +58,11 @@ export function extractKnowledge({nodes=[],html='',lines=[],serviceLabels=[],url
  // Recognise specialist terms and aliases in real source wording.
  // Enrichment is generic vocabulary, never a claim about service or policy.
  const chunks=[...serviceLabels,...lines,...out.faqs.flatMap(f=>[f.question,f.answer])].map(clean).filter(s=>qualified(s,2,500));
- for(const item of extractTerminology(chunks,url))addUnique(out,'terminology',item,terminologyKey);
+ for(const item of extractTerminology(chunks,url,country))addUnique(out,'terminology',item,terminologyKey);
  return out;
 }
 
-export function mergeKnowledge(pages,services=''){
+export function mergeKnowledge(pages,services='',country){
  const out=emptyKnowledge();
  for(const category of Object.keys(out)){
   for(const p of pages){
@@ -72,6 +72,6 @@ export function mergeKnowledge(pages,services=''){
    }
   }
  }
- out.terminology=suggestTerminology(services,out.terminology,LIMITS.terminology);
+ out.terminology=suggestTerminology(services,out.terminology,LIMITS.terminology,country);
  return out;
 }

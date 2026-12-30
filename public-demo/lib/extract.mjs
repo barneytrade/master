@@ -11,6 +11,28 @@ export function validateUrl(input){
  if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port||!h.includes('.')||/^[\d.]+$/.test(h)||h.includes(':')||/(^|\.)(localhost|local|internal|lan|home|test|invalid|example)$/.test(h)||! /^[a-z\d](?:[a-z\d.-]*[a-z\d])?$/.test(h))throw Error('Check the website address and try again.');
  u.hash='';return u;
 }
+function countryCode(value){
+ const v=typeof value==='string'?value:value?.name||value?.identifier;
+ const key=String(v||'').trim().toLowerCase().replace(/[.]/g,'');
+ if(['us','usa','united states','united states of america'].includes(key))return 'US';
+ if(['gb','gbr','uk','united kingdom','great britain','england','scotland','wales','northern ireland'].includes(key))return 'GB';
+ return null;
+}
+const states=new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
+function businessCountry(business,url){
+ const address=business?.address;
+ const addresses=list(address).filter(a=>a&&typeof a==='object');
+ const explicit=addresses.map(a=>countryCode(a.addressCountry)).filter(Boolean);
+ if(new Set(explicit).size>1)return null;
+ if(explicit.length)return {code:explicit[0],source:url,method:'Business address'};
+ // An explicit non-supported country should not be overridden by a domain suffix.
+ if(addresses.some(a=>a.addressCountry))return null;
+ if(addresses.some(a=>states.has(String(a.addressRegion||'').toUpperCase())&&/^\d{5}(?:-\d{4})?$/.test(String(a.postalCode||''))))return {code:'US',source:url,method:'Business address'};
+ const host=new URL(url).hostname;
+ if(host.endsWith('.uk'))return {code:'GB',source:url,method:'Country domain'};
+ if(host.endsWith('.us'))return {code:'US',source:url,method:'Country domain'};
+ return null;
+}
 export function extractPage(html,url){
  const fields=Object.fromEntries(names.map(k=>[k,{value:'',source:'',method:''}]));
  function add(k,v,method){v=text(v);if(v&&!fields[k].value)fields[k]={value:v.slice(0,500),source:url,method};}
@@ -18,7 +40,7 @@ export function extractPage(html,url){
  for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)){try{walk(JSON.parse(m[1]));}catch{}}
  const safe=html.replace(/<(script|style|noscript|svg)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
  const boilerplate=s=>/\b(cookie(?:s| policy| consent)?|personalised advertising|personalized advertising|advertising suppliers|privacy policy|consent preferences|tracking technologies|marketing emails|personal data|analytics|unsubscribe)\b/i.test(s);
- const trade=/\b(plumb\w*|heating|electric\w*|boiler\w*|drain\w*|bathroom\w*|roof\w*|decorat\w*|paint\w*|garden\w*|landscap\w*|carpent\w*|locksmith\w*|building|handyman|gas|tiling|flooring|maintenance|appliance\w*|air conditioning|air source heat pump\w*|heat pump\w*|underfloor|renewable\w*|radiator\w*|leak\w*|burst pipes?|solar|thermostat\w*|oil boilers?|power flushing|repair\w*|install\w*)\b/i;
+ const trade=/\b(plumb\w*|heating|HVAC|furnace\w*|water heater\w*|tankless|faucet\w*|sewer\w*|yard\w*|lawn\w*|electric\w*|boiler\w*|drain\w*|bathroom\w*|roof\w*|decorat\w*|paint\w*|garden\w*|landscap\w*|carpent\w*|locksmith\w*|building|handyman|gas|tiling|flooring|maintenance|appliance\w*|air conditioning|air source heat pump\w*|heat pump\w*|underfloor|renewable\w*|radiator\w*|leak\w*|burst pipes?|solar|thermostat\w*|oil boilers?|power flushing|repair\w*|install\w*)\b/i;
  const meta={};
  for(const m of safe.matchAll(/<meta\b[^>]*>/gi)){
   const attrs={};for(const a of m[0].matchAll(/([a-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)){attrs[a[1].toLowerCase()]=decode(a[2]??a[3]??a[4]);}
@@ -71,6 +93,7 @@ export function extractPage(html,url){
  const brandStem=s=>normalized(s).replace(/(?:contractors?|services|company|group|solutions)$/,'');
  const isBusinessName=s=>{const n=normalized(s),brand=normalized(bestName?.value||'');return !!brand&&(n===brand||brandStem(brand).length>=6&&brandStem(n)===brandStem(brand));};
  const business=businessCandidates.filter(x=>normalized(x.name)===normalized(bestName?.value||'')).sort((a,b)=>Number(sameDomain(b))-Number(sameDomain(a)))[0];
+ const country=businessCountry(business,url);
  const irrelevantService=s=>boilerplate(s)||/@|https?:\/\/|\bwww\.|\.(?:co\.uk|com|org|net)\b|(?:\+44|0)\s*(?:\d[\s().-]*){8,11}\b/i.test(s)||/^(?:our services|services|all services|home|about(?: us)?|contact(?: us)?|get in touch|view |read more|call |email |why choose|areas|local)|\b(?:gallery|cookie policy|privacy policy|terms and conditions|testimonials|reviews|copyright|social media|follow us)\b/i.test(s);
  if(business){
   add('coverage',list(business.areaServed||business.serviceArea).map(label).filter(Boolean).join(', '),'Business metadata');
@@ -82,7 +105,7 @@ export function extractPage(html,url){
  const lines=safe.replace(/<(?:br\b[^>]*|\/(?:p|div|li|h[1-6]|section|tr))>/gi,'\n').split('\n').map(text).filter(x=>x.length>12&&x.length<=500&&!boilerplate(x));
  const links=[], serviceLabels=[];
  const validService=caption=>caption.length>=3&&caption.length<=105&&trade.test(caption)&&!irrelevantService(caption)&&!isBusinessName(caption);
- const servicePath=/\/(?:services?|plumbing|heating|boilers?|boiler[-_][\w-]+|drain[\w-]*|renewables?|heat[-_]pump[\w-]*|underfloor[\w-]*|power[-_]flush[\w-]*|smart[-_]thermostat[\w-]*|bathroom[\w-]*|oil[-_]boiler[\w-]*|emergency[\w-]*|air[-_]conditioning[\w-]*|electrical[\w-]*|radiator[\w-]*|renewable[\w-]*|solar[\w-]*)(?:\/|$)/i;
+ const servicePath=/\/(?:services?|plumbing|heating|hvac|cooling|furnace[\w-]*|water[-_]heater[\w-]*|sewer[\w-]*|faucet[\w-]*|boilers?|boiler[-_][\w-]+|drain[\w-]*|renewables?|heat[-_]pump[\w-]*|underfloor[\w-]*|power[-_]flush[\w-]*|smart[-_]thermostat[\w-]*|bathroom[\w-]*|oil[-_]boiler[\w-]*|emergency[\w-]*|air[-_]conditioning[\w-]*|electrical[\w-]*|radiator[\w-]*|renewable[\w-]*|solar[\w-]*)(?:\/|$)/i;
  // List items identify concrete work on service-area pages; menus often link via
  // dedicated service slugs instead of a /services/ parent.
  for(const m of safe.matchAll(/<li\b[^>]*>([\s\S]{1,500}?)<\/li\s*>/gi)){
@@ -111,7 +134,7 @@ export function extractPage(html,url){
  function rank(link){const u=new URL(link),p=u.pathname.toLowerCase().replace(/\/$/,'');if(/^\/services?$/.test(p))return 0;if(/^\/(?:about(?:-us)?|contact(?:-us)?|areas(?:-we-cover)?|coverage)$/.test(p))return 1;return 2+p.split('/').filter(Boolean).length;}
  const prose=[business?.description,meta.description,meta['og:description'],...lines.filter(l=>l.length>=45)].filter(x=>typeof x==='string'&&x.length&&!boilerplate(x));
  const excerpt=[...new Set(prose)].slice(0,45).join('\n').slice(0,6000);
- const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels:[...serviceLabels,fields.services.value,...Array.from(safe.matchAll(/<h[1-6]\b[^>]*>([\s\S]{1,500}?)<\/h[1-6]\s*>/gi),m=>text(m[1]))],url});
- return {fields,nameScore:bestName?.score||0,knowledge,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
+ const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels:[...serviceLabels,fields.services.value,...Array.from(safe.matchAll(/<h[1-6]\b[^>]*>([\s\S]{1,500}?)<\/h[1-6]\s*>/gi),m=>text(m[1]))],url,country:country?.code});
+ return {country,fields,nameScore:bestName?.score||0,knowledge,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
 }
 

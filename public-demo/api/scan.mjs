@@ -25,7 +25,7 @@ export default async function handler(req,res){
  // Vercel supplies this IP header. The fallback shares a conservative bucket.
  const caller=String(req.headers['x-vercel-forwarded-for']||'unknown').split(',')[0].trim().slice(0,100);
  if(!admit(caller)){res.setHeader('Retry-After','300');return send(429,{error:'The demo has reached its scan limit. Try again in a few minutes or enter your business details manually.'});}
- try{return send(200,await scanWebsite(url));}
+ try{return send(200,await scanWebsite(url,{country:['US','GB'].includes(input.country)?input.country:undefined}));}
  catch(e){const safe=/^(Only |Use |The scan |The site |Enter |The website |This page |Unsupported |Could not connect)/.test(e.message);return send(400,{error:safe?e.message:'We could not read that website. You can enter the details yourself.'});}
  finally{release();}
 }

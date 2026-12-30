@@ -14,10 +14,10 @@ function mockClient(response){
  assert.equal(ids.length,new Set(ids).size);
  const fields=Object.fromEntries(ids.map(id=>[id,element()]));
  Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs'});
- fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
+ if(fields.country)fields.country.value='GB';if(fields.timezone)fields.timezone.value='Europe/London';fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
  const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
  const textareas=[...html.matchAll(/<textarea[^>]*id="([^"]+)"/g)].map(m=>fields[m[1]]);const details=Array.from({length:4},()=>element());
- const document={getElementById:id=>fields[id],querySelectorAll:selector=>selector==='textarea'?textareas:selector==='details.knowledge-item'?details:buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
+ const document={documentElement:{lang:'en-GB'},getElementById:id=>fields[id],querySelectorAll:selector=>selector==='textarea'?textareas:selector==='details.knowledge-item'?details:buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
  const requests=[],openings=[];
  const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,window:{open:(...args)=>openings.push(args)},fetch:async(url,opts)=>{requests.push({url,body:JSON.parse(opts.body)});return typeof response==='function'?response(url,opts):{ok:true,json:async()=>response};}});
  vm.runInContext(script,context);
@@ -123,4 +123,20 @@ test('business knowledge questions are before the business case on all screen si
  assert(html.indexOf('id="business-title"')!==-1 || html.includes('aria-labelledby="business-title"'));
  assert(html.indexOf('aria-labelledby="business-title"')<html.indexOf('aria-labelledby="knowledge-title"'));
  assert(html.indexOf('aria-labelledby="knowledge-title"')<html.indexOf('aria-labelledby="case-title"'));
+});
+
+test('US onboarding uses dollars, American sample language, ZIP code and explicit time zone',()=>{
+ const c=mockClient({});c.set('country','US');assert.equal(c.fields.monthly.textContent,'$250');
+ assert.equal(c.fields.timezone.value,'');c.set('timezone','America/New_York');c.set('services','Plumbing repairs, leaking faucets');c.click('run');
+ assert.match(c.fields.request.textContent,/faucet/);assert.match(c.fields.question.textContent,/ZIP code/);
+ c.set('job-value','450');c.buttons[1].handlers.click();assert.equal(c.fields.monthly.textContent,'$900');assert.equal(c.fields.annual.textContent,'$10,800 over a year');
+ c.set('country','GB');assert.equal(c.fields.monthly.textContent,'£400');
+ c.set('country','US');assert.equal(c.fields.monthly.textContent,'$900');assert.equal(c.fields.timezone.value,'America/New_York');
+});
+test('scan suggests US only with country evidence; user country selection takes precedence',async()=>{
+ const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Water heater repairs'},coverage:{value:'Long Island, NY'}},country:{code:'US',source:'https://foo.com/',method:'Business address'},pages:[]};
+ const c=mockClient(data);c.set('website','foo.com');await c.click('scan');
+ assert.equal(c.fields.country.value,'US');assert.equal(c.fields.name.value,'Foo Plumbing');assert.equal(c.fields.area.value,'Long Island, NY');assert.match(c.fields.monthly.textContent,/^\$/);
+ c.set('country','GB');assert.equal(c.fields.services.value,'Water heater repairs');assert.equal(c.fields.area.value,'Long Island, NY');
+ await c.click('scan');assert.equal(c.fields.country.value,'GB');assert.equal(c.requests.at(-1).body.country,'GB');
 });

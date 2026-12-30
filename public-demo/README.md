@@ -7,3 +7,14 @@ The website crawler accepts a business domain, resolves and pins public IPv4 for
 The crawler uses per-process caller, concurrency and volume limits; a shared edge limiter is still required before anonymous production promotion. Keep crawler deployments protected. The demo accepts website addresses only. No external business-name search provider or AI Gateway calls.
 
 Run node --test tests/*.test.mjs from this folder. No external runtime dependencies.
+
+### UK and US demonstrations
+
+The default is the United Kingdom. Choose the United States for US dollars,
+American phrasing, ZIP codes, and US time zones. If a scan finds a supported
+country in the business address or country-specific domain, it can suggest that
+country; an explicit customer selection takes priority. A .com domain or
+English language setting alone is not sufficient evidence. US job values are
+illustrative and editable, not researched prices or currency conversions.
+Time zone selection is for the demo only; no real appointment, voice call,
+SMS, or payment is made. The crawler still honours site access rules.

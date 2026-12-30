@@ -224,3 +224,19 @@ test('a shortened trading name is not mistaken for a description of work',async(
  assert.equal(result.fields.name.value,'MPS Electrical Contractors Ltd');
  assert.equal(result.fields.services.value,'');
 });
+
+test('country evidence comes from the matched business address or country domain, never .com or locale alone',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const h='<script type="application/ld+json">'+JSON.stringify({'@type':'Plumber',name:'Foo Plumbing',url:'https://foo.com/',address:{'@type':'PostalAddress',addressCountry:'US',addressRegion:'NY',postalCode:'11787'}})+'</script><p>We provide faucet and water heater repairs.</p><p>Our service call fee is $89 plus sales tax.</p>';
+ const result=extractPage(h,'https://foo.com/');
+ assert.equal(result.country.code,'US');assert.equal(result.country.method,'Business address');
+ assert(result.knowledge.pricing.some(x=>x.text.includes('$89')));
+ assert(result.knowledge.terminology.some(x=>x.term==='water heater'));
+ assert.equal(extractPage('<meta property="og:locale" content="en_US"><title>Foo Plumbing</title>','https://foo.com/').country,null);
+ assert.equal(extractPage('<title>Foo Plumbing</title>','https://foo.co.uk/').country.code,'GB');
+ assert.equal(extractPage('<title>Foo Plumbing</title>','https://foo.us/').country.code,'US');
+});
+test('manual US locale returns US vocabulary without asserting a business country',async()=>{
+ const r=await scanWebsite('foo.com',{country:'US',resolve:async()=>['93.184.216.34'],request:async(u,ip,{kind})=>kind==='robots'?{status:404}:{status:200,body:'<title>Foo Plumbing</title><p>We provide plumbing repairs.</p>'}});
+ assert.equal(r.country,null);assert(r.knowledge.terminology.some(t=>t.term==='leaking faucet'));assert(!r.knowledge.terminology.some(t=>t.term==='stop tap'));
+});

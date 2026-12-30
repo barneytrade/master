@@ -115,7 +115,7 @@ export function suggestTone(pages){
  return best;
 }
 
-export async function scanWebsite(input,{resolve,request=requestPage,now=Date.now}={}){
+export async function scanWebsite(input,{resolve,request=requestPage,now=Date.now,country:preferredCountry}={}){
  const start=safeUrl(input),deadline=now()+MAX_SCAN_MS;
  const visited=new Set(),robotCache=new Map(),pages=[],warnings=[];
  let connections=0;
@@ -210,5 +210,9 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
  const fields=Object.fromEntries(names.map(k=>[k,pages.map(p=>p.fields[k]).find(x=>x.value)||{value:'',source:'',method:''}]));
  const bestName=pages.filter(p=>p.fields.name.value).sort((a,b)=>b.nameScore-a.nameScore)[0];
  if(bestName)fields.name=bestName.fields.name;
- return {url:first.url,fields,tone:suggestTone(pages),knowledge:mergeKnowledge(pages,fields.services.value),pages:pages.map(({url})=>({url})),warnings};
+ const candidates=pages.map(p=>p.country).filter(Boolean);
+ const strong=candidates.filter(c=>c.method==='Business address');
+ const evidence=strong.length?strong:candidates;
+ const country=evidence.length&&new Set(evidence.map(c=>c.code)).size===1?evidence[0]:null;
+ return {url:first.url,fields,country,tone:suggestTone(pages),knowledge:mergeKnowledge(pages,fields.services.value,preferredCountry||country?.code),pages:pages.map(({url})=>({url})),warnings};
 }
