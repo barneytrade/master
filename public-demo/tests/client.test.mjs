@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+function mockClient(response){
+ const element=(value='')=>({value,hidden:false,textContent:'',children:[],handlers:{},maxLength:5000,
+  addEventListener(name,handler){this.handlers[name]=handler;},
+  append(...children){this.children.push(...children);},
+  replaceChildren(...children){this.children=children;},
+  setAttribute(name,value){this[name]=value;}});
+ const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
+ assert.equal(ids.length,new Set(ids).size);
+ const fields=Object.fromEntries(ids.map(id=>[id,element()]));
+ Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs'});
+ fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
+ const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
+ const document={getElementById:id=>fields[id],querySelectorAll:()=>buttons,createElement:()=>element(),createTextNode:text=>({textContent:text})};
+ const context=vm.createContext({document,Intl,URL,AbortController,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>response})});
+ vm.runInContext(script,context);
+ const set=(id,value)=>{fields[id].value=value;fields[id].handlers.input?.();fields[id].handlers.change?.();};
+ const click=id=>fields[id].handlers.click();
+ return {fields,buttons,set,click};
+}
+test('scan loads editable knowledge and links, sample scenarios use data, reset clears findings',async()=>{
+ const data={url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:'Combi boiler servicing'},coverage:{value:'London'},hours:{value:''}},tone:{style:'warm',signals:['friendly','local']},pages:[{url:'https://foo.com/'}],knowledge:{
+  faqs:[{question:'Do you service boilers?',answer:'By appointment.',source:'https://foo.com/faq'}],
+  terminology:[{term:'combi boiler',source:'https://foo.com/services'}],
+  pricing:[{text:'£80 excluding VAT and materials.',source:'https://foo.com/pricing'}],
+  emergencies:[{text:'We do not offer out-of-hours emergency cover.',source:'https://foo.com/emergency'}]
+ }};
+ const c=mockClient(data);const {fields}=c;c.set('website','foo.com');await c.click('scan');
+ assert.equal(fields.name.value,'Foo Plumbing');assert.equal(fields['knowledge-faqs'].value,'Do you service boilers? | By appointment.');
+ assert.equal(fields['count-faqs'].textContent,'1 item');
+ assert.equal(fields['evidence-pricing'].children[0].children[1].href,'https://foo.com/pricing');
+ assert.equal(fields.tone.value,'warm');
+ c.set('scenario','pricing');c.click('run');assert.match(fields.question.textContent,/£80 excluding VAT and materials/);assert.match(fields.question.textContent,/confirm/);
+ c.set('scenario','faq');c.click('run');assert.equal(fields.request.textContent,'Do you service boilers?');assert.match(fields.question.textContent,/By appointment/);
+ c.set('scenario','terminology');c.click('run');assert.match(fields.request.textContent,/combi boiler/);
+ c.set('scenario','emergencies');c.click('run');assert.match(fields.question.textContent,/can’t promise attendance/);assert.match(fields['enquiry-service'].textContent,/do not offer out-of-hours/);
+ c.set('knowledge-pricing','We quote after inspection.');assert.match(fields['status-pricing'].textContent,/Edited by you/);
+ c.set('scenario','pricing');c.click('run');assert.match(fields.question.textContent,/quote after inspection/);
+ c.click('example');assert.equal(fields['knowledge-pricing'].value,'');assert.equal(fields['evidence-pricing'].hidden,true);
+ c.set('scenario','pricing');c.click('run');assert.match(fields.question.textContent,/don’t have a confirmed price/);
+ c.set('scenario','emergencies');c.click('run');assert.match(fields.question.textContent,/don’t have confirmed emergency availability/);
+ assert.equal(fields.monthly.textContent,'£200');c.buttons[1].handlers.click();assert.equal(fields.monthly.textContent,'£400');
+});
+test('unsupported evidence URLs are not rendered as links; blank knowledge remains unknown',async()=>{
+ const c=mockClient({url:'https://foo.com/',fields:{},tone:{style:'straightforward',signals:[]},pages:[],knowledge:{faqs:[{question:'A question?',answer:'An answer.',source:'javascript:alert(1)'}]}});
+ c.set('website','foo.com');await c.click('scan');
+ assert.equal(c.fields['evidence-faqs'].children.length,0);
+ assert.equal(c.fields['knowledge-pricing'].value,'');
+ assert.match(c.fields['status-pricing'].textContent,/Not found/);
+});

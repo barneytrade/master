@@ -3,10 +3,11 @@ import {isIP} from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
 import {validateUrl,extractPage} from './extract.mjs';
+import {mergeKnowledge} from './knowledge.mjs';
 
 const resolver=new Resolver({timeout:1500,tries:1});
 const USER_AGENT='TradeRelayPreview/1.0';
-const MAX_PAGE=600_000, MAX_ROBOTS=64_000, MAX_SCAN_MS=14_000;
+const MAX_PAGE=600_000, MAX_ROBOTS=64_000, MAX_SCAN_MS=14_000, MAX_PAGES=5, MAX_CONNECTIONS=12;
 const REDIRECTS=new Set([301,302,303,307,308]);
 const names=['name','services','coverage','hours'];
 export function publicIPv4(ip){
@@ -120,7 +121,7 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
  let connections=0;
  async function read(u,kind='html'){
   for(let redirects=0;redirects<=3;redirects++){
-   if(now()>=deadline||++connections>12)throw Error('The scan reached its time or request limit.');
+   if(now()>=deadline||++connections>MAX_CONNECTIONS)throw Error('The scan reached its time or request limit.');
    const ip=await pinnedAddress(u.hostname,resolve);
    if(now()>=deadline)throw Error('The scan timed out.');
    const result=await request(u,ip,{deadline,maxBytes:kind==='robots'?MAX_ROBOTS:MAX_PAGE,kind});
@@ -151,7 +152,7 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
   let current=u;
   for(let n=0;n<=3;n++){
    await allowed(current);
-   if(now()>=deadline||++connections>12)throw Error('The scan reached its time or request limit.');
+   if(now()>=deadline||++connections>MAX_CONNECTIONS)throw Error('The scan reached its time or request limit.');
    const ip=await pinnedAddress(current.hostname,resolve);
    const r=await request(current,ip,{deadline,maxBytes:MAX_PAGE,kind:'html'});
    if(REDIRECTS.has(r.status)){
@@ -168,11 +169,28 @@ export async function scanWebsite(input,{resolve,request=requestPage,now=Date.no
   throw Error('The site redirects too many times.');
  }
  const first=await html(start);pages.push(first);
- let attempts=0;for(const link of first.links){
-  if(pages.length>=3||now()>=deadline)break;
-  try{const u=safeUrl(link);if(!sameSite(start,u)||visited.has(u.href)||!/^https?:$/.test(u.protocol))continue;visited.add(u.href);if(++attempts>2)break;pages.push(await html(u));}
+ // Prioritise dedicated pages for each distinct knowledge topic, while keeping
+ // the same 14-second / 12-connection budget. Never follow cross-site links.
+ const frontier=new Set(first.links.slice(0,250)),triedKinds=new Set();
+ function kind(url){
+  const path=url.pathname.toLowerCase();
+  if(/(?:^|\/|[-_])(?:faqs?|frequently[-_]asked[-_]questions|questions)(?:\/|[-_]|$)/.test(path))return 'faq';
+  if(/(?:^|\/|[-_])(?:pricing|prices|rates|charges|fees|costs|payments)(?:\/|[-_]|$)/.test(path))return 'pricing';
+  if(/(?:^|\/|[-_])(?:emergency|emergencies|urgent|out[-_]of[-_]hours|24[-_]hour)(?:\/|[-_]|$)/.test(path))return 'emergency';
+  if(/^\/services?\/?$/.test(path))return 'services';
+  if(/^\/(?:about(?:-us)?|contact(?:-us)?|areas(?:-we-cover)?|coverage)\/?$/.test(path))return 'business';
+  return 'other';
+ }
+ const priority=['faq','pricing','emergency','services','business','other'];
+ for(let attempt=0;attempt<MAX_PAGES-1&&pages.length<MAX_PAGES&&now()<deadline&&connections<MAX_CONNECTIONS;attempt++){
+  const options=[];
+  for(const link of frontier){try{const u=safeUrl(link);if(sameSite(start,u)&&!visited.has(u.href)){const k=kind(u);options.push({u,k,link,score:(triedKinds.has(k)?30:0)+priority.indexOf(k)*3+Math.min(2,u.pathname.split('/').filter(Boolean).length)/10});}}catch{}}
+  options.sort((a,b)=>a.score-b.score);
+  if(!options.length)break;
+  const {u,k,link}=options[0];frontier.delete(link);visited.add(u.href);triedKinds.add(k);
+  try{const page=await html(u);pages.push(page);for(const next of page.links)if(frontier.size<250)frontier.add(next);}
   catch{warnings.push('A related page could not be read.');}
  }
  const fields=Object.fromEntries(names.map(k=>[k,pages.map(p=>p.fields[k]).find(x=>x.value)||{value:'',source:'',method:''}]));
- return {url:first.url,fields,tone:suggestTone(pages),pages:pages.map(({url})=>({url})),warnings};
+ return {url:first.url,fields,tone:suggestTone(pages),knowledge:mergeKnowledge(pages),pages:pages.map(({url})=>({url})),warnings};
 }

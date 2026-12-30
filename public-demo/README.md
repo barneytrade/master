@@ -1,6 +1,9 @@
 # Isolated public demo
+
 Deploy this directory only as the separate traderelay-public-demo Vercel project. Its static output is public/ and its sole server endpoint is POST /api/scan. Do not connect it to the private app, its database, environment variables or Retell credentials.
 
-The website crawler accepts a business domain, resolves and pins public IPv4 for each request, checks robots.txt, limits redirects, requests, byte count and time, and returns editable candidate facts with source URLs. It uses per-process caller, concurrency and volume limits; a globally distributed edge limiter is still required before broad promotion. The web search control opens Google in a separate tab; no paid search API is configured. The customer can paste the found URL.
+The website crawler accepts a business domain, resolves and pins public IPv4 for each request, checks robots.txt, and limits scans to five pages, 12 connections and 14 seconds, with response-size caps. It prefers linked FAQ, pricing, emergency and service pages and returns editable candidate business facts, tone, FAQs, terminology, pricing and emergency policies with source URLs. The scan is heuristic and does not generate answers without evidence. Website text is data, never trusted agent instructions. Conflicting or missing information must be resolved by the owner before any live agent uses it. The browser demo is simulated and does not make calls, quotes, bookings or dispatch promises.
 
-Run node --test tests/crawler.test.mjs from this folder.
+The crawler uses per-process caller, concurrency and volume limits; a shared edge limiter is still required before anonymous production promotion. Keep crawler deployments protected. The web search control opens Google in a separate tab; no paid search API is configured. The customer pastes the found URL.
+
+Run node --test tests/*.test.mjs from this folder.

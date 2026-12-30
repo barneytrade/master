@@ -1,3 +1,4 @@
+import {extractKnowledge} from './knowledge.mjs';
 const names=['name','services','coverage','hours'];
 const decode=s=>String(s||'').replace(/&#(x[\da-f]+|\d+);/gi,(_,n)=>{const c=n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):+n;return c>0&&c<=0x10ffff?String.fromCodePoint(c):'';}).replace(/&(amp|quot|apos|lt|gt|nbsp);/g,(_,n)=>({amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:' '})[n]);
 const text=s=>decode(String(s||'').replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim();
@@ -31,13 +32,14 @@ export function extractPage(html,url){
  }
  const title=text(safe.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
  const titleParts=title.split(/\s+(?:\||–|—|-)\s+/).filter(Boolean);
- add('name',meta['og:site_name']||titleParts[0]||title,'Website title');
+ const siteName=(meta['og:site_name']||'').split(/\s+(?:\||–|—|-)\s+/)[0];
+ add('name',siteName||titleParts[0]||title,'Website title');
  const lines=safe.replace(/<(?:br\b[^>]*|\/(?:p|div|li|h[1-6]|section|tr))>/gi,'\n').split('\n').map(text).filter(x=>x.length>12&&x.length<=500&&!boilerplate(x));
  const links=[], serviceLabels=[];
  for(const m of safe.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
   try{
    const u=new URL(decode(m[1]),url),caption=text(m[2]);if(u.hostname!==new URL(url).hostname||u.search||!['http:','https:'].includes(u.protocol))continue;u.hash='';
-   if(/contact|about|services|areas|opening/i.test(m[1]+' '+caption))links.push(u.href);
+   if(/contact|about|services|areas|opening|\bfaq\b|faqs|frequently.asked|pricing|prices|rates|charges|fees|costs|payments|emergency|emergencies|out.of.hours|24.hour|urgent/i.test(m[1]+' '+caption))links.push(u.href);
    if(/\/services?(?:\/|$)/i.test(u.pathname)&&caption.length>=3&&caption.length<=90&&trade.test(caption)&&!boilerplate(caption)&&!/^our services$|^services$/i.test(caption))serviceLabels.push(caption);
   }catch{}
  }
@@ -50,6 +52,7 @@ export function extractPage(html,url){
  function rank(link){const u=new URL(link),p=u.pathname.toLowerCase().replace(/\/$/,'');if(/^\/services?$/.test(p))return 0;if(/^\/(?:about(?:-us)?|contact(?:-us)?|areas(?:-we-cover)?|coverage)$/.test(p))return 1;return 2+p.split('/').filter(Boolean).length;}
  const prose=[business?.description,meta.description,meta['og:description'],...lines.filter(l=>l.length>=45)].filter(x=>typeof x==='string'&&x.length&&!boilerplate(x));
  const excerpt=[...new Set(prose)].slice(0,45).join('\n').slice(0,6000);
- return {fields,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
+ const knowledge=extractKnowledge({nodes,html:safe,lines:[...lines,meta.description||'',meta['og:description']||'',business?.description||''],serviceLabels,url});
+ return {fields,knowledge,links:[...new Set(links)].sort((a,b)=>rank(a)-rank(b)),excerpt};
 }
 

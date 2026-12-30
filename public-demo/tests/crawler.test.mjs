@@ -18,15 +18,15 @@ test('rejects DNS results containing any private address, pins to exact resolved
  lookup('foo.com',{all:true},(err,result)=>{assert.ifError(err);assert.deepEqual(result,[{address:ip,family:4}]);});
  lookup('other.com',{},err=>assert(err));
 });
-test('crawler reads at most three pages; returns provenance and no raw HTML',async()=>{
+test('crawler reads up to five pages; returns provenance and no raw HTML',async()=>{
  const visited=[];
  const request=async(u,ip,{kind})=>{assert.equal(ip,'93.184.216.34');visited.push(u.pathname);if(kind==='robots')return{status:404};
  if(u.pathname==='/')return{status:200,body:'<title>Example Plumbing</title><p>We provide plumbing repairs.</p><a href="/services">Services</a><a href="/about">About</a><a href="/contact">Contact</a>'};
  if(u.pathname==='/services')return{status:200,body:'<p>We cover London and Kent.</p>'};
  return{status:200,body:'<p>Opening hours Monday to Friday 8am to 5pm.</p>'};};
  const out=await scanWebsite('foo.com',{resolve:async()=>['93.184.216.34'],request});
- assert.equal(out.pages.length,3);assert.equal(out.fields.name.value,'Example Plumbing');assert.match(out.fields.coverage.value,/London/);
- assert.deepEqual(visited,['/robots.txt','/','/services','/about']);
+ assert.equal(out.pages.length,4);assert.equal(out.fields.name.value,'Example Plumbing');assert.match(out.fields.coverage.value,/London/);
+ assert.deepEqual(visited,['/robots.txt','/','/services','/about','/contact']);
  assert(!JSON.stringify(out).includes('<p>'));
 });
 test('blocks redirects to another site before any connection',async()=>{
@@ -66,4 +66,56 @@ test('filters cookie notices, trims SEO titles and favours actual service labels
  assert(!r.fields.services.value.includes('advertising'));
  assert.equal(r.links[0],'https://foo.com/services/');
  assert(!r.excerpt.includes('advertising'));
+});
+test('structured and visible FAQs, terminology, qualified pricing and emergency policy retain source',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const url='https://foo.com/faq';
+ const html='<meta property="og:site_name" content="Example Plumbing - Professional repairs"><script type="application/ld+json">'+JSON.stringify({"@type":"FAQPage",mainEntity:[{"@type":"Question",name:"Do you service combi boilers?",acceptedAnswer:{"@type":"Answer",text:"We service combi boilers subject to engineer availability."}}]})+'</script>'+
+ '<details><summary>Do you charge for call-outs?</summary><p>There is no call-out charge except at weekends.</p></details>'+
+ '<h3>Can you attend emergencies?</h3><p>We do not offer emergency call-outs outside our published opening hours.</p>'+
+ '<p>Our hourly rate is £80 excluding VAT and materials.</p><p>Our team can replace a stopcock or a thermostatic radiator valve.</p><p>Our advertising suppliers use cookies and fees for marketing.</p>';
+ const r=extractPage(html,url);
+ assert.equal(r.fields.name.value,'Example Plumbing');
+ assert(r.knowledge.faqs.some(f=>f.question==='Do you service combi boilers?'&&f.answer.includes('subject to')));
+ assert(r.knowledge.faqs.some(f=>f.question==='Do you charge for call-outs?'&&f.answer.includes('except at weekends')));
+ assert(r.knowledge.terminology.some(x=>x.term==='combi boiler'||x.term==='stopcock'));
+ assert(r.knowledge.pricing.some(x=>x.text.includes('£80 excluding VAT and materials')));
+ assert(r.knowledge.pricing.some(x=>x.text.includes('no call-out charge except at weekends')));
+ assert(r.knowledge.emergencies.some(x=>x.text.includes('do not offer emergency')));
+ assert(Object.values(r.knowledge).flat().every(x=>x.source===url));
+ assert(!JSON.stringify(r.knowledge).includes('advertising suppliers'));
+});
+test('no invented answers, prices, or attendance policy from empty copy and navigation headings',async()=>{
+ const {extractPage}=await import('../lib/extract.mjs');
+ const r=extractPage('<title>Example business</title><h2>Emergency plumbing</h2><a href="/prices">Pricing</a><h3>What are your rates?</h3>','https://foo.com/');
+ assert.equal(r.knowledge.faqs.length,0);
+ assert.equal(r.knowledge.pricing.length,0);
+ assert.equal(r.knowledge.emergencies.length,0);
+});
+test('prioritises distinct knowledge pages, respects five-page cap, dedupes and follows same-site sources',async()=>{
+ const visited=[];
+ const request=async(u,ip,{kind})=>{
+  visited.push(u.href);
+  if(kind==='robots')return {status:404};
+  if(u.pathname==='/')return {status:200,body:'<title>Example Plumbing</title><a href="/about">About</a><a href="/services">Services</a><a href="/faq">FAQ</a><a href="/pricing">Our prices</a><a href="/emergency">Emergency</a><a href="https://other.com/faq">External FAQ</a>'};
+  if(u.pathname==='/faq')return{status:200,body:'<details><summary>Do you service boilers?</summary><p>We service combi boilers by appointment.</p></details>'};
+  if(u.pathname==='/pricing')return{status:200,body:'<p>Our hourly rate is £80 excluding VAT.</p>'};
+  if(u.pathname==='/emergency')return{status:200,body:'<p>We offer emergency call-out services 24 hours a day.</p>'};
+  return{status:200,body:'<p>We service combi boilers by appointment.</p>'};
+ };
+ const r=await scanWebsite('foo.com',{resolve:async()=>['93.184.216.34'],request});
+ assert.equal(r.pages.length,5);
+ assert.deepEqual(visited.map(v=>new URL(v).pathname),['/robots.txt','/','/faq','/pricing','/emergency','/services']);
+ assert(visited.every(v=>new URL(v).hostname==='foo.com'));
+ assert.equal(r.knowledge.faqs[0].source,'https://foo.com/faq');
+ assert.equal(r.knowledge.pricing[0].source,'https://foo.com/pricing');
+ assert.equal(r.knowledge.emergencies[0].source,'https://foo.com/emergency');
+ assert.equal(r.knowledge.terminology.filter(x=>/^combi boilers?$/i.test(x.term)).length,1);
+});
+test('bounded attempts and max response knowledge counts',async()=>{
+ const {mergeKnowledge}=await import('../lib/knowledge.mjs');
+ const source='https://foo.com/';
+ const pages=[{knowledge:{faqs:Array.from({length:30},(_,i)=>({question:'Question '+i,answer:'Answer '+i,source})),terminology:Array.from({length:30},(_,i)=>({term:'Term '+i,source})),pricing:Array.from({length:20},(_,i)=>({text:'Pricing '+i,source})),emergencies:Array.from({length:20},(_,i)=>({text:'Policy '+i,source}))}}];
+ const merged=mergeKnowledge(pages);
+ assert.deepEqual(Object.values(merged).map(x=>x.length),[8,12,6,6]);
 });
