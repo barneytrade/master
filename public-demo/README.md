@@ -27,9 +27,18 @@ samples are scripted, not translations of unapproved business policies. Audio
 starts only on request, does not use a paid speech API and stops when the user
 changes the example. This is not a live conversation or phone call.
 
-A website may refuse automated access. Respect that refusal and invite the
-owner to enter the business details manually. No proxy or paid search fallback
-is configured. No real number, appointment, SMS, subscription or payment is
+A website may refuse automated access. Respect that refusal and open a short
+guided setup, which is also available without a website or after an incomplete
+scan. The guide reuses editable details, asks for missing business name,
+services, coverage, emergency policy, pricing approach and call handling,
+and permits unknown policies to be skipped. The result feeds the sample call,
+sample enquiry and indicative business case. The browser can read a local
+text, CSV, TSV or Markdown file (up to 200 KB), or pasted text from a document
+or website, and import clearly labelled fields without overwriting answers.
+No document is uploaded; PDF and Word extraction is not supported. Unlabelled
+text must be reviewed and copied manually. The answers remain in the demo
+session, not the private app. An automated indexed-content fallback requires
+an approved provider; no proxy or paid search fallback is configured. No real number, appointment, SMS, subscription or payment is
 activated by this demo.
 
 A prepared demonstration can carry an editable public business snapshot in a

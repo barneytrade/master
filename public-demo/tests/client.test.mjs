@@ -13,7 +13,8 @@ function mockClient(response,voices=[],hash=''){
  const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
  assert.equal(ids.length,new Set(ids).size);
  const fields=Object.fromEntries(ids.map(id=>[id,element()]));
- Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs'});
+ for(const id of ['guide-panel','guide-success'])if(fields[id])fields[id].hidden=true;
+ Object.assign(fields.name,{value:'Example Plumbing'});Object.assign(fields.services,{value:'Plumbing repairs, leaking taps, blocked drains'});
  if(fields.country)fields.country.value='GB';fields.area.value='Your local area';fields.tone.value='straightforward';fields.scenario.value='missed';fields['job-value'].value='200';
  const buttons=[1,2,4,8].map(n=>({...element(),dataset:{count:String(n)}}));
  const textareas=[...html.matchAll(/<textarea[^>]*id="([^"]+)"/g)].map(m=>fields[m[1]]);const details=Array.from({length:4},()=>element());
@@ -180,4 +181,47 @@ test('a prepared example can safely open with business facts without performing 
  assert.match(c.fields['scan-status'].textContent,/Prepared example/);assert.match(c.fields['scan-status'].textContent,/not an automated scan/);
  const bad=mockClient({},[],'#demo='+encodeURIComponent(JSON.stringify({...payload,website:'javascript:alert(1)'})));
  assert.equal(bad.fields.name.value,'Example Plumbing');assert.equal(bad.requests.length,0);
+});
+
+
+test('a refused website reveals a guided setup and the completed answers personalise the demo',async()=>{
+ const c=mockClient(()=>({ok:false,status:400,json:async()=>({error:'The website could not be read (HTTP 403).'})}));
+ c.set('website','https://www.varsityhomeservice.com/plumbing/');await c.click('scan');
+ assert.equal(c.fields['guide-panel'].hidden,false);
+ assert.equal(c.fields['guide-answer'].value,'');assert.match(c.fields['guide-question'].textContent,/business name/i);
+ c.click('guide-next');assert.match(c.fields['guide-error'].textContent,/answer/i);
+ c.set('guide-answer','New Plumbing Co');c.click('guide-next');c.set('guide-answer','Water heater repairs');c.click('guide-next');c.set('guide-answer','Austin, Texas');c.click('guide-next');
+ c.set('guide-answer','Only during business hours');c.click('guide-next');c.set('guide-answer','We give an estimate first');c.click('guide-next');c.set('guide-answer','Send the team a callback request');c.click('guide-next');
+ assert.equal(c.fields['guide-panel'].hidden,true);assert.equal(c.fields.name.value,'New Plumbing Co');assert.equal(c.fields.services.value,'Water heater repairs');assert.equal(c.fields.area.value,'Austin, Texas');assert.equal(c.fields.country.value,'US');assert.match(c.fields.monthly.textContent,/^\$/);
+ assert.equal(c.fields['knowledge-pricing'].value,'We give an estimate first');assert.equal(c.fields['knowledge-emergencies'].value,'Only during business hours');assert.equal(c.fields['call-handling'].value,'Send the team a callback request');
+ c.set('scenario','pricing');c.click('run');assert.match(c.fields.greeting.textContent,/New Plumbing Co/);assert.match(c.fields.question.textContent,/estimate first/);assert.match(c.fields['enquiry-next'].textContent,/callback request/);assert.equal(c.requests.length,1);
+});
+test('without a website, the guide preserves known details, supports back and skips unknown policies',()=>{
+ const c=mockClient({});c.set('name','My Heating Company');c.set('services','Boiler servicing');c.set('area','Chester');
+ c.click('guide-start');assert.match(c.fields['guide-question'].textContent,/emergenc/i);c.click('guide-back');assert.equal(c.fields['guide-answer'].value,'Chester');
+ c.click('guide-next');c.click('guide-skip');c.click('guide-skip');c.click('guide-skip');
+ assert.equal(c.fields.name.value,'My Heating Company');assert.equal(c.fields['knowledge-pricing'].value,'');assert.equal(c.fields['knowledge-emergencies'].value,'');assert.equal(c.fields['call-handling'].value,'');assert.equal(c.requests.length,0);
+ c.set('scenario','emergencies');c.click('run');assert.match(c.fields.question.textContent,/don’t have confirmed emergency availability/);
+});
+test('pasted brochure text fills clearly labelled answers, leaves unknown policies blank and stays local',()=>{
+ const c=mockClient({});c.click('guide-start');c.set('guide-document','Business name: ABC Plumbing\nServices: Faucet repair, drain cleaning\nService area: Long Island, New York\nPricing: Estimates on request');c.click('guide-import');
+ assert.match(c.fields['guide-document-status'].textContent,/4/);assert.match(c.fields['guide-question'].textContent,/emergenc/i);
+ c.click('guide-skip');assert.match(c.fields['guide-question'].textContent,/when someone calls/i);c.click('guide-skip');
+ assert.equal(c.fields.name.value,'ABC Plumbing');assert.equal(c.fields.services.value,'Faucet repair, drain cleaning');assert.equal(c.fields['knowledge-pricing'].value,'Estimates on request');assert.equal(c.fields['knowledge-emergencies'].value,'');assert.equal(c.fields.country.value,'US');assert.equal(c.requests.length,0);
+});
+test('a scan with incomplete details offers the guide and does not invent missing fields',async()=>{
+ const c=mockClient({url:'https://foo.com/',fields:{name:{value:'Foo Plumbing'},services:{value:''},coverage:{value:''}},pages:[{url:'https://foo.com/'}]});
+ c.set('website','foo.com');await c.click('scan');assert.equal(c.fields['guide-panel'].hidden,false);assert.match(c.fields['guide-question'].textContent,/work do you do/i);
+ assert.equal(c.fields['guide-answer'].value,'');
+});
+
+test('text file import fills a question, rejects unsupported files and never sends the document',async()=>{
+ const c=mockClient({});c.click('guide-start');
+ c.fields['guide-file'].files=[{name:'price-list.pdf',size:100,text:async()=>{throw Error('should not read');}}];
+ await c.fields['guide-file'].handlers.change();assert.match(c.fields['guide-document-status'].textContent,/PDF or Word/);
+ c.fields['guide-file'].files=[{name:'business.csv',size:100,text:async()=> 'Business name,ACME Heating\nServices,Boiler repairs\nService area,Chester\nconstructor: invalid inherited label'}];
+ await c.fields['guide-file'].handlers.change();assert.match(c.fields['guide-document-status'].textContent,/Text loaded on your device/);
+ c.click('guide-import');assert.match(c.fields['guide-document-status'].textContent,/3 clearly labelled/);
+ c.click('guide-skip');c.click('guide-skip');c.click('guide-skip');
+ assert.equal(c.fields.name.value,'ACME Heating');assert.equal(c.fields['guide-document'].value,'');assert.equal(c.requests.length,0);
 });
